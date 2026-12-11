@@ -1,0 +1,204 @@
+{% comment %} Weather. Data: Open-Meteo (source_1) for extension.values latitude/longitude. {% endcomment %}
+{% template k29/wx %}{% assign cat = "na" %}{% unless code == nil %}{% assign c = code | plus: 0 %}{% if c <= 1 %}{% assign cat = "clear" %}{% elsif c == 2 %}{% assign cat = "part" %}{% elsif c == 3 %}{% assign cat = "cloud" %}{% elsif c == 45 or c == 48 %}{% assign cat = "fog" %}{% elsif c >= 51 and c <= 57 %}{% assign cat = "drizzle" %}{% elsif c >= 61 and c <= 67 %}{% assign cat = "rain" %}{% elsif c >= 71 and c <= 77 %}{% assign cat = "snow" %}{% elsif c >= 80 and c <= 82 %}{% assign cat = "showers" %}{% elsif c == 85 or c == 86 %}{% assign cat = "snow" %}{% elsif c >= 95 %}{% assign cat = "storm" %}{% endif %}{% endunless %}
+<svg width="{{ s }}" height="{{ s }}" viewBox="0 0 100 100" style="display:block;flex:0 0 auto;">
+{% case cat %}
+{% when "clear" %}{% if day == 0 %}<path d="M60 12 A38 38 0 1 0 88 70 A30 30 0 1 1 60 12 Z" fill="#000"/>{% else %}<circle cx="50" cy="50" r="19" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="50" y1="23" x2="50" y2="9" stroke-linecap="round"/><line x1="50" y1="77" x2="50" y2="91" stroke-linecap="round"/><line x1="23" y1="50" x2="9" y2="50" stroke-linecap="round"/><line x1="77" y1="50" x2="91" y2="50" stroke-linecap="round"/><line x1="69" y1="31" x2="79" y2="21" stroke-linecap="round"/><line x1="31" y1="69" x2="21" y2="79" stroke-linecap="round"/><line x1="31" y1="31" x2="21" y2="21" stroke-linecap="round"/><line x1="69" y1="69" x2="79" y2="79" stroke-linecap="round"/></g>{% endif %}
+{% when "part" %}{% if day == 0 %}<path d="M40 6 A28 28 0 1 0 64 46 A22 22 0 1 1 40 6 Z" fill="#000"/>{% else %}<circle cx="34" cy="34" r="14" fill="#000"/><g stroke="#000" stroke-width="6"><line x1="34" y1="12" x2="34" y2="4" stroke-linecap="round"/><line x1="12" y1="34" x2="4" y2="34" stroke-linecap="round"/><line x1="18" y1="18" x2="12" y2="12" stroke-linecap="round"/><line x1="50" y1="18" x2="56" y2="12" stroke-linecap="round"/><line x1="18" y1="50" x2="12" y2="56" stroke-linecap="round"/></g>{% endif %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(14 14) scale(0.86)" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+{% when "cloud" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 2)" fill="#000"/>
+{% when "fog" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -16)" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="14" y1="74" x2="86" y2="74" stroke-linecap="round"/><line x1="24" y1="88" x2="76" y2="88" stroke-linecap="round"/></g>
+{% when "drizzle" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><circle cx="32" cy="78" r="5" fill="#000"/><circle cx="50" cy="88" r="5" fill="#000"/><circle cx="68" cy="78" r="5" fill="#000"/>
+{% when "rain" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="34" y1="72" x2="28" y2="92" stroke-linecap="round"/><line x1="52" y1="72" x2="46" y2="92" stroke-linecap="round"/><line x1="70" y1="72" x2="64" y2="92" stroke-linecap="round"/></g>
+{% when "showers" %}{% if day == 0 %}<path d="M40 2 A26 26 0 1 0 62 40 A20 20 0 1 1 40 2 Z" fill="#000"/>{% else %}<circle cx="32" cy="26" r="13" fill="#000"/><g stroke="#000" stroke-width="6"><line x1="32" y1="5" x2="32" y2="0" stroke-linecap="round"/><line x1="11" y1="26" x2="5" y2="26" stroke-linecap="round"/><line x1="17" y1="11" x2="12" y2="6" stroke-linecap="round"/><line x1="47" y1="11" x2="52" y2="6" stroke-linecap="round"/></g>{% endif %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(8 -8) scale(0.9)" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/><g stroke="#000" stroke-width="7"><line x1="42" y1="76" x2="36" y2="94" stroke-linecap="round"/><line x1="62" y1="76" x2="56" y2="94" stroke-linecap="round"/></g>
+{% when "storm" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -16)" fill="#000"/><polygon points="54,58 36,82 50,82 42,100 68,72 54,72 62,58" fill="#000" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+{% when "snow" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><circle cx="30" cy="78" r="6" fill="#000"/><circle cx="50" cy="90" r="6" fill="#000"/><circle cx="70" cy="78" r="6" fill="#000"/>
+{% else %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" fill="#fff" stroke="#000" stroke-width="7" stroke-dasharray="10 8"/>
+{% endcase %}
+</svg>{% endtemplate %}
+{% template k29/cond %}{% assign c = code | plus: 0 %}{% if code == nil %}&#8212;{% else %}{% case c %}{% when 0 %}{% if day == 0 %}Clear night{% else %}Sunny{% endif %}{% when 1 %}Mostly clear{% when 2 %}Partly cloudy{% when 3 %}Overcast{% when 45, 48 %}Fog{% when 51 %}Light drizzle{% when 53, 55 %}Drizzle{% when 56, 57 %}Icy drizzle{% when 61 %}Light rain{% when 63 %}Rain{% when 65 %}Heavy rain{% when 66, 67 %}Icy rain{% when 71, 73, 75, 77 %}Snow{% when 80 %}Showers{% when 81 %}Heavy showers{% when 82 %}Downpours{% when 85, 86 %}Snow showers{% when 95 %}Thunderstorm{% when 96, 99 %}Storm &amp; hail{% else %}&#8212;{% endcase %}{% endif %}{% endtemplate %}
+
+{% assign now_ts = 'now' | date: "%s" | plus: 0 %}
+{% assign c = source_1.current %}
+{% assign dl = source_1.daily %}
+{% assign hr = source_1.hourly %}
+{% assign k_stale_ts = 0 %}
+{% if c.time %}
+  {% assign c_ts = c.time | date: "%s" | plus: 0 %}
+  {% assign age = now_ts | minus: c_ts %}
+  {% if age > 10800 %}{% assign k_stale_ts = c_ts %}{% endif %}
+{% endif %}
+<style>
+.k{position:fixed;top:0;left:0;width:800px;height:480px;background:#fff;color:#000;font-family:"Inter","Inter Variable","DejaVu Sans",sans-serif;font-feature-settings:"tnum" 1;line-height:1;overflow:hidden;-webkit-font-smoothing:antialiased}
+.k *{box-sizing:border-box}
+.k-hd{position:absolute;top:0;left:0;width:800px;height:50px;background:#000;color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px 0 14px}
+.k-hd-t{flex:1 1 auto;font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden}
+.k-hd-d{flex:0 0 auto;font-size:19px;font-weight:700;white-space:nowrap}
+.k-hd-s{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap}
+.k-stale{background:#fff;color:#000;padding:4px 7px;border-radius:4px;font-size:15px;font-weight:800;letter-spacing:.06em}
+.k-lbl{font-size:16px;font-weight:700}
+.k-b{position:absolute;top:50px;left:0;width:800px;height:430px}
+.k-pill{display:inline-block;border:3px solid #000;border-radius:6px;padding:4px 7px 3px;font-size:16px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.k-inv{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:5px 8px 4px;font-size:16px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.k-msg{position:absolute;top:50px;left:0;width:800px;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.k-msg-h{font-size:40px;font-weight:800}
+.k-msg-p{font-size:22px;font-weight:600}
+</style>
+
+<style>
+.w-top{position:absolute;top:10px;left:20px;width:430px;height:232px;display:flex;flex-direction:column}
+.w-hero{display:flex;align-items:center;gap:6px;height:150px}
+.w-temp{font-size:156px;font-weight:800;letter-spacing:-.05em;line-height:1;margin-top:-6px}
+.w-cond{font-size:30px;font-weight:800;margin-top:12px;white-space:nowrap}
+.w-sub{font-size:20px;font-weight:600;margin-top:10px;white-space:nowrap}
+.w-tiles{position:absolute;top:14px;left:466px;width:318px;height:224px;display:grid;grid-template-columns:154px 154px;grid-template-rows:107px 107px;gap:10px}
+.w-tile{border:3px solid #000;border-radius:10px;padding:10px 12px 9px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.w-tv{font-size:34px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.w-ts{font-size:16px;font-weight:700;white-space:nowrap}
+.w-rule{position:absolute;top:254px;left:20px;width:760px;height:4px;background:#000}
+.w-chart{position:absolute;top:268px;left:20px;width:440px;height:154px}
+.w-bars{display:flex;align-items:flex-end;height:128px;margin-top:6px}
+.w-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:128px}
+.w-ct{font-size:15px;font-weight:800}
+.w-bar{width:22px;background:#000;border-radius:3px 3px 0 0;margin-top:4px}
+.w-base{height:3px;background:#000;width:100%}
+.w-ch{font-size:14px;font-weight:700;margin-top:4px}
+.w-plot{display:block;margin-top:4px}
+.w-plot text{text-anchor:middle;font-family:"Inter","Inter Variable","DejaVu Sans",sans-serif}
+.w-hrs{display:flex}
+.w-hrs span{flex:1 1 0;text-align:center;font-size:14px;font-weight:700;margin-top:4px}
+.w-dry{position:absolute;right:0;top:0;font-size:13px;font-weight:700}
+.w-fc{position:absolute;top:268px;left:482px;width:302px;height:154px;display:flex}
+.w-day{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:4px;border-left:2px solid #000}
+.w-day:first-child{border-left:none}
+.w-dn{font-size:15px;font-weight:800;letter-spacing:0;font-size:17px}
+.w-dh{font-size:26px;font-weight:800}
+.w-dl{font-size:17px;font-weight:600;white-space:nowrap}
+.w-dr{font-size:15px;font-weight:800;white-space:nowrap}
+</style>
+<div class="k">
+  <div class="k-hd">
+    <svg width="26" height="26" viewBox="0 0 100 100" style="flex:0 0 26px;"><circle cx="50" cy="50" r="22" fill="#fff"/><g stroke="#fff" stroke-width="10"><line x1="50" y1="4" x2="50" y2="16" stroke-linecap="round"/><line x1="50" y1="84" x2="50" y2="96" stroke-linecap="round"/><line x1="4" y1="50" x2="16" y2="50" stroke-linecap="round"/><line x1="84" y1="50" x2="96" y2="50" stroke-linecap="round"/></g></svg>
+    <span class="k-hd-t">{{ extension.values.location_name | default: "Weather" }}</span>
+    {% comment %} Header right side: date, as-of time (or stale badge), wifi + battery. Expects k_stale_ts (0 = fresh). {% endcomment %}
+<span class="k-hd-d">{{ 'now' | date: "%a %-d %b" }}</span>
+<span class="k-hd-s">
+{% if k_stale_ts > 0 %}<span class="k-stale">Data {{ k_stale_ts | date: "%H:%M" }}</span>{% else %}<span style="font-size:19px;font-weight:700;">{{ 'now' | date: "%H:%M" }}</span>{% endif %}
+{% assign k_wp = extension.device.wifi_percentage %}
+{% if k_wp %}
+<svg width="22" height="18" viewBox="0 0 22 18">
+<rect x="0" y="13" width="4" height="5" fill="{% if k_wp > 0 %}#fff{% else %}#555{% endif %}"/>
+<rect x="6" y="9" width="4" height="9" fill="{% if k_wp >= 40 %}#fff{% else %}#555{% endif %}"/>
+<rect x="12" y="5" width="4" height="13" fill="{% if k_wp >= 60 %}#fff{% else %}#555{% endif %}"/>
+<rect x="18" y="0" width="4" height="18" fill="{% if k_wp >= 80 %}#fff{% else %}#555{% endif %}"/>
+</svg>
+{% endif %}
+{% assign k_bp = extension.device.battery_percentage %}
+{% if k_bp %}
+{% assign k_bw = k_bp | times: 20 | divided_by: 100 %}{% if k_bw < 1 %}{% assign k_bw = 1 %}{% endif %}
+<svg width="30" height="16" viewBox="0 0 30 16">
+<rect x="1.5" y="1.5" width="24" height="13" rx="2.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+<rect x="27" y="5" width="3" height="6" fill="#fff"/>
+<rect x="4" y="4" width="{{ k_bw }}" height="8" fill="#fff"/>
+</svg>
+{% if k_bp < 20 %}<span class="k-stale">Charge {{ k_bp }}%</span>{% else %}<span>{{ k_bp }}%{% if extension.data.battery_days %}<span style="font-weight:700;opacity:.85"> · ~{{ extension.data.battery_days }}d</span>{% endif %}</span>{% endif %}
+{% endif %}
+</span>
+
+  </div>
+
+{% if c == nil or c.temperature_2m == nil %}
+  <div class="k-msg">
+    {% render "k29/wx", code: nil, day: 1, s: 120 %}
+    <div class="k-msg-h">Weather unavailable</div>
+    <div class="k-msg-p">Open-Meteo didn't answer. Will retry on the next refresh.</div>
+  </div>
+{% else %}
+  {% assign is_day = c.is_day | default: 1 %}
+  {% assign deg = c.wind_direction_10m | default: 0 | round %}
+  {% assign oct = deg | plus: 22 | divided_by: 45 | modulo: 8 %}
+  {% capture wdir %}{% case oct %}{% when 0 %}N{% when 1 %}NE{% when 2 %}E{% when 3 %}SE{% when 4 %}S{% when 5 %}SW{% when 6 %}W{% when 7 %}NW{% endcase %}{% endcapture %}
+  {% assign arrow = deg | plus: 180 %}
+  <div class="k-b">
+    <div class="w-top">
+      <div class="w-hero">
+        {% render "k29/wx", code: c.weather_code, day: is_day, s: 132 %}
+        <span class="w-temp">{{ c.temperature_2m | round }}&#176;</span>
+      </div>
+      <div class="w-cond">{% render "k29/cond", code: c.weather_code, day: is_day %}</div>
+      <div class="w-sub">Feels {{ c.apparent_temperature | round }}&#176; &#183; Humidity {{ c.relative_humidity_2m }}%</div>
+    </div>
+
+    <div class="w-tiles">
+      <div class="w-tile">
+        <span class="k-lbl">Today</span>
+        <span class="w-tv">{{ dl.temperature_2m_max[0] | round }}&#176;<span style="font-weight:600;font-size:26px;"> / {{ dl.temperature_2m_min[0] | round }}&#176;</span></span>
+        <span class="w-ts">{% if dl.uv_index_max %}UV max {{ dl.uv_index_max[0] | round }}{% else %}High / low{% endif %}</span>
+      </div>
+      <div class="w-tile">
+        <span class="k-lbl">Rain</span>
+        {% assign rp = dl.precipitation_probability_max[0] | default: 0 %}
+        <span class="w-tv">{{ rp }}%</span>
+        <span class="w-ts">{% if rp >= 60 %}Take a brolly{% elsif rp >= 30 %}Maybe a brolly{% else %}Leave the brolly{% endif %}</span>
+      </div>
+      <div class="w-tile">
+        <span class="k-lbl">Wind</span>
+        <span style="display:flex;align-items:center;gap:8px;">
+          {% if c.wind_direction_10m %}<svg width="26" height="26" viewBox="0 0 100 100" style="flex:0 0 26px;"><g transform="rotate({{ arrow }} 50 50)"><polygon points="50,4 84,92 50,72 16,92" fill="#000"/></g></svg>{% endif %}
+          <span class="w-tv">{{ c.wind_speed_10m | round }}<span style="font-size:18px;font-weight:700;"> km/h</span></span>
+        </span>
+        <span class="w-ts">{{ wdir }}{% if c.wind_gusts_10m %} &#183; gusts {{ c.wind_gusts_10m | round }}{% endif %}</span>
+      </div>
+      <div class="w-tile">
+        {% assign sr0 = dl.sunrise[0] | date: "%s" | plus: 0 %}
+        {% assign ss0 = dl.sunset[0] | date: "%s" | plus: 0 %}
+        {% if now_ts < sr0 %}{% assign sun_l = "Sunrise" %}{% assign sun_t = dl.sunrise[0] %}{% assign sun_o = "Sunset" %}{% assign sun_ot = dl.sunset[0] %}
+        {% elsif now_ts < ss0 %}{% assign sun_l = "Sunset" %}{% assign sun_t = dl.sunset[0] %}{% assign sun_o = "Rise" %}{% assign sun_ot = dl.sunrise[0] %}
+        {% else %}{% assign sun_l = "Sunrise" %}{% assign sun_t = dl.sunrise[1] %}{% assign sun_o = "Set" %}{% assign sun_ot = dl.sunset[1] %}{% endif %}
+        <span class="k-lbl">{{ sun_l }}</span>
+        <span class="w-tv">{{ sun_t | date: "%H:%M" }}</span>
+        <span class="w-ts">{{ sun_o }} {{ sun_ot | date: "%H:%M" }}</span>
+      </div>
+    </div>
+
+    <div class="w-rule"></div>
+
+    <div class="w-chart">
+      {% if hr.time and hr.time.size > 0 %}
+      {% assign n = hr.time.size %}{% if n > 12 %}{% assign n = 12 %}{% endif %}
+      {% assign tmin = 999 %}{% assign tmax = -999 %}{% assign pmax = 0 %}
+      {% for t in hr.time limit: 12 %}{% assign i = forloop.index0 %}{% assign tv = hr.temperature_2m[i] | round %}{% if tv < tmin %}{% assign tmin = tv %}{% endif %}{% if tv > tmax %}{% assign tmax = tv %}{% endif %}{% assign p = hr.precipitation_probability[i] | default: 0 %}{% if p > pmax %}{% assign pmax = p %}{% endif %}{% endfor %}
+      <span class="k-lbl">Next 12 hours &#183; {% if pmax < 30 %}dry{% else %}temp &amp; rain %{% endif %}</span>
+      {% assign rng = tmax | minus: tmin %}{% if rng < 3 %}{% assign rng = 3 %}{% endif %}
+      {% comment %} 440x132 svg: temp line y 24..64, rain bars up from baseline y 108 (max 36px), hour labels y 128. {% endcomment %}
+      {% assign pts = "" %}
+      {% for t in hr.time limit: 12 %}{% assign i = forloop.index0 %}{% assign x = i | times: 36 | plus: 20 %}{% assign tv = hr.temperature_2m[i] | round %}{% assign y = tv | minus: tmin | times: 40 | divided_by: rng %}{% assign y = 64 | minus: y %}{% assign pts = pts | append: x | append: "," | append: y | append: " " %}{% endfor %}
+      <svg class="w-plot" width="440" height="132" viewBox="0 0 440 132">
+        {% for t in hr.time limit: 12 %}{% assign i = forloop.index0 %}{% assign x = i | times: 36 | plus: 9 %}{% assign p = hr.precipitation_probability[i] | default: 0 %}{% assign h = p | times: 36 | divided_by: 100 %}{% if h > 0 %}<rect x="{{ x }}" y="{{ 108 | minus: h }}" width="22" height="{{ h }}" rx="3" fill="{% if p < 30 %}#aaa{% else %}#000{% endif %}"/>{% if p >= 30 %}<text x="{{ x | plus: 11 }}" y="{{ 104 | minus: h }}" font-size="12" font-weight="800" fill="#000">{{ p }}</text>{% endif %}{% endif %}{% endfor %}
+        <polyline points="{{ pts | strip }}" fill="none" stroke="#000" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        {% for t in hr.time limit: 12 %}{% assign i = forloop.index0 %}{% assign x = i | times: 36 | plus: 20 %}{% assign tv = hr.temperature_2m[i] | round %}{% assign y = tv | minus: tmin | times: 40 | divided_by: rng %}{% assign y = 64 | minus: y %}{% assign hot = false %}{% if tv == tmax or tv == tmin or forloop.first %}{% assign hot = true %}{% endif %}<circle cx="{{ x }}" cy="{{ y }}" r="{% if hot %}5{% else %}3{% endif %}" fill="{% if hot %}#000{% else %}#fff{% endif %}" stroke="#000" stroke-width="2"/><text x="{{ x }}" y="{{ y | minus: 9 }}" font-size="{% if hot %}15{% else %}13{% endif %}" font-weight="{% if hot %}800{% else %}700{% endif %}" fill="#000">{{ tv }}&#176;</text>{% endfor %}
+        <rect x="0" y="108" width="440" height="3" fill="#000"/>
+        {% for t in hr.time limit: 12 %}{% assign x = forloop.index0 | times: 36 | plus: 20 %}<text x="{{ x }}" y="128" font-size="14" font-weight="700" fill="#000">{% if forloop.first %}Now{% else %}{{ t | date: "%-l%P" | remove: "m" }}{% endif %}</text>{% endfor %}
+      </svg>
+      {% else %}
+      <div style="padding-top:44px;font-size:20px;font-weight:600;">Hourly forecast not available</div>
+      {% endif %}
+    </div>
+
+    <div class="w-fc">
+      {% for i in (1..4) %}
+        {% if dl.time[i] %}
+        <div class="w-day">
+          <span class="w-dn">{{ dl.time[i] | date: "%a" }}</span>
+          {% render "k29/wx", code: dl.weather_code[i], day: 1, s: 44 %}
+          <span class="w-dh">{{ dl.temperature_2m_max[i] | round }}&#176;</span>
+          <span class="w-dl">{{ dl.temperature_2m_min[i] | round }}&#176;</span>
+          {% assign dp = dl.precipitation_probability_max[i] | default: 0 %}<span class="w-dr"{% if dp >= 60 %} style="background:#000;color:#fff;border-radius:4px;padding:2px 5px;"{% endif %}>{{ dp }}%</span>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+{% endif %}
+</div>
+
+
+

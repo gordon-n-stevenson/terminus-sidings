@@ -1,0 +1,386 @@
+{% comment %} Sport. Static extension; data pushed by ~/trmnl-sport/sport.py (ESPN). Modes: table | match | overnight. {% endcomment %}
+{% template sp/ic %}<svg class="ic" width="{{ z | default: 24 }}" height="{{ z | default: 24 }}" viewBox="0 0 24 24">{% case k %}
+{% when "try" %}<g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="11" ry="6.6" fill="#000"/><path d="M3.5 12 H20.5" stroke="#fff" stroke-width="1.4"/><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><line x1="9" y1="10.3" x2="9" y2="13.7"/><line x1="12" y1="10.3" x2="12" y2="13.7"/><line x1="15" y1="10.3" x2="15" y2="13.7"/></g></g>
+{% when "ptry" %}<rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#fff" stroke="#000" stroke-width="2.5"/><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="7.5" ry="4.5" fill="#000"/></g>
+{% when "con" %}<g stroke="#000" stroke-width="2.6" stroke-linecap="round" fill="none"><line x1="6" y1="2" x2="6" y2="22"/><line x1="18" y1="2" x2="18" y2="22"/><line x1="6" y1="15" x2="18" y2="15"/></g><circle cx="12" cy="7" r="3.2" fill="#000"/>
+{% when "pen" %}<rect x="0" y="0" width="24" height="24" rx="5" fill="#000"/><g stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"><line x1="7" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="17" y2="20"/><line x1="7" y1="14" x2="17" y2="14"/></g><circle cx="12" cy="8" r="2.4" fill="#fff"/>
+{% when "drop" %}<g stroke="#000" stroke-width="2.4" stroke-linecap="round" fill="none"><line x1="9" y1="3" x2="9" y2="22"/><line x1="19" y1="3" x2="19" y2="22"/><line x1="9" y1="15" x2="19" y2="15"/><path d="M2 21 Q 6 4 14 7" stroke-dasharray="2.5 2.5"/></g><circle cx="14" cy="7" r="2.6" fill="#000"/>
+{% when "yc" %}<rect x="6" y="2" width="12" height="18" rx="2" transform="rotate(12 12 12)" fill="#aaa" stroke="#000" stroke-width="2"/>
+{% when "rc" %}<rect x="6" y="2" width="12" height="18" rx="2" transform="rotate(12 12 12)" fill="#000"/>
+{% when "on" %}<circle cx="12" cy="12" r="11" fill="#000"/><path d="M12 6 L18 13 H14 V18 H10 V13 H6 Z" fill="#fff"/>
+{% when "off" %}<circle cx="12" cy="12" r="10" fill="#fff" stroke="#000" stroke-width="2.4"/><path d="M12 18 L18 11 H14 V6 H10 V11 H6 Z" fill="#000"/>
+{% when "pin" %}<path d="M12 2 C7.6 2 4.5 5.2 4.5 9.4 C4.5 15 12 22 12 22 C12 22 19.5 15 19.5 9.4 C19.5 5.2 16.4 2 12 2 Z" fill="currentColor"/><circle cx="12" cy="9.5" r="3" fill="#000"/>
+{% when "tbl" %}<rect x="2" y="3" width="20" height="18" rx="3" fill="none" stroke="#000" stroke-width="2.4"/><g stroke="#000" stroke-width="2.4"><line x1="2" y1="9" x2="22" y2="9"/><line x1="2" y1="15" x2="22" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></g>
+{% when "goal" %}<circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#000" stroke-width="2"/><path d="M12 7.2 L16.3 10.3 L14.7 15.3 H9.3 L7.7 10.3 Z" fill="#000"/><g stroke="#000" stroke-width="1.6"><line x1="12" y1="7.2" x2="12" y2="2"/><line x1="16.3" y1="10.3" x2="21.5" y2="9"/><line x1="14.7" y1="15.3" x2="17.8" y2="20"/><line x1="9.3" y1="15.3" x2="6.2" y2="20"/><line x1="7.7" y1="10.3" x2="2.5" y2="9"/></g>
+{% when "pgoal" %}<circle cx="12" cy="12" r="10.5" fill="#000"/><path d="M12 7.2 L16.3 10.3 L14.7 15.3 H9.3 L7.7 10.3 Z" fill="#fff"/>
+{% when "og" %}<circle cx="12" cy="12" r="10.5" fill="#fff" stroke="#000" stroke-width="2" stroke-dasharray="3 2"/><path d="M12 7.2 L16.3 10.3 L14.7 15.3 H9.3 L7.7 10.3 Z" fill="#555"/>
+{% when "clock" %}<circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 6 V12 L16 14" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+{% endcase %}</svg>{% endtemplate %}
+{% template sp/pl %}<span class="F-p{% if x.off %} off{% endif %}"><span class="F-n">{{ x.n }}</span><span class="F-nm">{{ x.name }}</span>{% if x.c %}<span class="F-c">C</span>{% endif %}{% for v in x.ev limit: 2 %}<span class="F-ev">{% render "sp/ic", k: v.k, z: 15 %}{% if v.n > 1 %}<b>{{ v.n }}</b>{% endif %}</span>{% endfor %}</span>{% endtemplate %}
+{% template sp/lg %}{% if u != blank %}<img class="lg{% if d == 'light' %} lgd{% elsif d == 'dark' %} lgk{% elsif d == 'inv' %} lgi{% endif %}" src="{{ u }}" style="width:{{ z }}px;height:{{ z }}px;">{% else %}{% assign ini = ab %}{% if ini == blank %}{% assign ws = nm | default: "?" | split: " " %}{% assign ini = "" %}{% for w in ws limit: 2 %}{% assign c1 = w | slice: 0, 1 %}{% assign ini = ini | append: c1 %}{% endfor %}{% endif %}<span class="lg lgx" style="width:{{ z }}px;height:{{ z }}px;font-size:{{ z | times: 38 | divided_by: 100 }}px;">{{ ini | upcase | slice: 0, 3 }}</span>{% endif %}{% endtemplate %}
+{% template sp/stats %}<div class="ST" style="top:{{ top }}px;">{% for x in rows limit: 6 %}<div class="ST-c"><div class="ST-n"><b>{{ x.a }}</b><span>{{ x.label }}</span><b>{{ x.b }}</b></div><div class="ST-bar"><i style="width:{{ x.share }}%;"></i></div></div>{% endfor %}</div>{% endtemplate %}
+{% template sp/form %}<span class="FM">{% for g in fm %}<i class="FM-{{ g.r | downcase }}">{{ g.r }}</i>{% endfor %}</span>{% endtemplate %}
+{% template sp/st %}<span class="k-hd-s">{% assign k_wp = extension.device.wifi_percentage %}{% if k_wp %}<svg width="22" height="18" viewBox="0 0 22 18"><rect x="0" y="13" width="4" height="5" fill="{% if k_wp > 0 %}#fff{% else %}#555{% endif %}"/><rect x="6" y="9" width="4" height="9" fill="{% if k_wp >= 40 %}#fff{% else %}#555{% endif %}"/><rect x="12" y="5" width="4" height="13" fill="{% if k_wp >= 60 %}#fff{% else %}#555{% endif %}"/><rect x="18" y="0" width="4" height="18" fill="{% if k_wp >= 80 %}#fff{% else %}#555{% endif %}"/></svg>{% endif %}{% assign k_bp = extension.device.battery_percentage %}{% if k_bp %}{% assign k_bw = k_bp | times: 20 | divided_by: 100 %}{% if k_bw < 1 %}{% assign k_bw = 1 %}{% endif %}<svg width="30" height="16" viewBox="0 0 30 16"><rect x="1.5" y="1.5" width="24" height="13" rx="2.5" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="27" y="5" width="3" height="6" fill="#fff"/><rect x="4" y="4" width="{{ k_bw }}" height="8" fill="#fff"/></svg><span>{{ k_bp }}%</span>{% endif %}</span>{% endtemplate %}
+{% assign d = source_1 %}
+{% assign p = d.page %}
+{% assign fh = 362 %}{% assign frh = 38 %}
+{% if d.focus.sheet and d.focus.state != "pre" and d.focus.stats.size > 0 %}{% assign fh = 296 %}{% assign frh = 30 %}{% endif %}
+<style>
+.k{position:fixed;top:0;left:0;width:800px;height:480px;background:#fff;color:#000;font-family:"Inter","Inter Variable","DejaVu Sans",sans-serif;font-feature-settings:"tnum" 1;line-height:1;overflow:hidden;-webkit-font-smoothing:antialiased}
+.k *{box-sizing:border-box}
+.k-hd{position:absolute;top:0;left:0;width:800px;height:50px;background:#000;color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px}
+.k-hd-t{flex:1 1 auto;font-size:23px;font-weight:800;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-hd-d{flex:0 0 auto;font-size:19px;font-weight:700;white-space:nowrap}
+.k-hd-v{display:inline-flex;align-items:center;gap:5px;margin-left:14px;font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;opacity:.9;vertical-align:middle}
+.k-hd-v .ic{color:#fff}
+.k-hd-s{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;white-space:nowrap}
+.k-live{background:#fff;color:#000;padding:5px 8px 4px;border-radius:5px;font-size:16px;font-weight:800;}
+.k-lbl{font-size:15px;font-weight:800;}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:#000}
+
+/* table page */
+.L{position:absolute;top:62px;left:16px;width:468px;height:406px}
+.L-h{display:flex;align-items:baseline;justify-content:space-between;height:30px}
+.L-t{font-size:22px;font-weight:800;max-width:372px}
+.L-s{font-size:16px;font-weight:700;color:#555}
+.T{width:100%;border-collapse:collapse;margin-top:4px}
+.T th{font-size:13px;font-weight:800;text-align:right;padding:0 4px 5px;color:#000;border-bottom:3px solid #000}
+.T th.n{text-align:left}
+.T td{font-size:19px;font-weight:600;text-align:right;padding:0 4px;height:32px;border-bottom:1px solid #aaa}
+.T td.r{width:30px;text-align:right;font-weight:800;color:#000;padding-right:8px}
+.T td.n{text-align:left;font-weight:700;max-width:230px}
+.T td.pts{font-weight:800;width:46px}
+.T tr.me td{background:#000;color:#fff;border-bottom-color:#000;font-weight:800}
+.T tr.me td.r{color:#fff}
+.T tr.gap td{height:16px;border-bottom:1px solid #aaa;text-align:center;color:#000;font-size:14px;letter-spacing:.3em}
+
+/* series page */
+.S-tal{display:flex;gap:12px;margin:8px 0 12px}
+.S-box{flex:1 1 0;border:3px solid #000;border-radius:10px;padding:9px 12px 8px}
+.S-fmt{font-size:14px;font-weight:800;color:#000}
+.S-num{font-size:34px;font-weight:800;margin-top:4px;white-space:nowrap}
+.S-row{display:flex;align-items:center;gap:10px;height:37px;border-bottom:1px solid #aaa;font-size:17px}
+.S-lab{width:84px;font-weight:800;flex:0 0 auto}
+.S-mid{flex:1 1 auto;font-weight:600}
+.S-when{flex:0 0 auto;font-weight:700;color:#000}
+.S-row.up .S-mid{color:#000}
+
+/* right column */
+.R{position:absolute;top:62px;left:504px;width:280px;height:406px}
+.R-sec{margin-bottom:12px}
+.R-h{border-bottom:3px solid #000;padding-bottom:6px;margin-bottom:2px}
+.N{padding:7px 0 7px;border-bottom:1px solid #aaa}
+.N-a{display:flex;justify-content:space-between;font-size:14px;font-weight:800;color:#000;letter-spacing:.02em}
+.N-b{font-size:19px;font-weight:800;margin-top:4px}
+.Rr{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #aaa}
+.Rr-x{flex:1 1 auto;min-width:0}
+.Rr-t{font-size:17px;font-weight:700}
+.Rr-s{font-size:13px;font-weight:700;color:#000;margin-top:3px}
+.badge{flex:0 0 auto;width:30px;height:30px;border-radius:6px;background:#000;color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.badge.o{background:#fff;color:#000;border:3px solid #000}
+
+/* match / overnight */
+.M{position:absolute;top:50px;left:0;width:800px;height:290px;padding:18px 26px 0}
+.M-top{display:flex;justify-content:space-between;align-items:center;font-size:20px;font-weight:800}
+.M-top .dim{font-weight:700}
+.M-team{display:flex;align-items:center;height:100px;border-bottom:3px solid #000}
+.M-team:last-of-type{border-bottom:none}
+.M-nm{flex:1 1 auto;font-size:54px;font-weight:800;letter-spacing:-.02em}
+.M-sc{flex:0 0 auto;display:flex;align-items:baseline;gap:14px}
+.M-big{font-size:72px;font-weight:800;letter-spacing:-.03em}
+.M-sub{font-size:19px;font-weight:700;color:#555;text-align:right;max-width:250px;line-height:1.15}
+.M-win .M-nm:after{content:"";display:inline-block;width:14px;height:14px;background:#000;border-radius:7px;margin-left:14px;vertical-align:middle}
+.M-sum{position:absolute;top:322px;left:26px;width:748px;font-size:26px;font-weight:800}
+.M-strip{position:absolute;top:376px;left:0;width:800px;height:104px;border-top:4px solid #000;display:flex}
+.M-cell{flex:1 1 0;padding:14px 16px;border-right:1px solid #aaa;min-width:0}
+.M-cell .N-a span:last-child{white-space:nowrap;margin-left:8px}
+.M-cell .N-t{font-size:15px;font-weight:700;color:#000;margin-top:8px}
+.M-cell:last-child{border-right:none}
+.M-cell .N-b{font-size:18px}
+.O{position:absolute;top:62px;left:16px;width:768px}
+.O-r{display:flex;align-items:center;gap:16px;height:102px;border-bottom:2px solid #000}
+.O-x{flex:1 1 auto;min-width:0}
+.O-c{font-size:15px;font-weight:800;color:#000;}
+.O-t{font-size:40px;font-weight:800;margin-top:6px}
+.O-s{font-size:17px;font-weight:700;color:#555;margin-top:5px}
+.O .badge{width:56px;height:56px;font-size:32px;border-radius:10px}
+.empty{position:absolute;top:50px;left:0;width:800px;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.empty b{font-size:40px}
+.empty span{font-size:22px;font-weight:600;color:#555}
+.M-nm{line-height:1.18;padding-bottom:4px}
+/* rugby: live scorers */
+.ic{display:block;flex:0 0 auto}
+.lg{display:inline-block;vertical-align:middle;object-fit:contain;filter:grayscale(1) contrast(1.6) brightness(.85);flex:0 0 auto}
+.lgd{filter:grayscale(1) brightness(.7) contrast(2.2)}
+.lgi{filter:invert(1)}
+.lgk{filter:grayscale(1) brightness(1.5) contrast(1.1)}
+.lgx{border-radius:50%;background:#000;color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;filter:none;letter-spacing:-.02em}
+.tn{display:inline-flex;align-items:center;gap:6px;vertical-align:middle;min-width:0}
+.RB{position:absolute;top:50px;left:0;width:800px;height:118px;display:flex;border-bottom:4px solid #000}
+.RB-s{flex:1 1 0;display:flex;align-items:center;gap:16px;padding:0 22px;min-width:0}
+.RB-s.b{flex-direction:row-reverse}
+.RB-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.RB-s.b .RB-t{align-items:flex-end}
+.RB-nm{max-width:100%;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.18;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.RB-s.b .RB-nm{text-align:right}
+.RB-nm.long{font-size:23px}
+.RB-sc{flex:0 0 auto;font-size:88px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.RB-mid{flex:0 0 auto;width:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-left:2px solid #000;border-right:2px solid #000}
+.RB-min{font-size:30px;font-weight:800}
+.RB-ph{font-size:14px;font-weight:700}
+.EV{position:absolute;top:172px;width:384px;height:202px;display:flex;flex-direction:column;padding:8px 0 0}
+.EV.a{left:16px}.EV.b{left:408px}
+.EV-r{display:flex;align-items:center;gap:10px;height:30px}
+.EV-nm{font-size:20px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.EV-x{font-size:15px;font-weight:800;background:#000;color:#fff;border-radius:4px;padding:2px 5px 1px}
+.EV-m{margin-left:auto;font-size:17px;font-weight:700;color:#555;white-space:nowrap}
+.EV-r.card .EV-nm{font-weight:700}
+.ST{position:absolute;left:12px;width:776px;height:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px}
+.ST-c{display:flex;flex-direction:column;gap:3px}
+.ST-n{display:flex;align-items:baseline;justify-content:space-between;font-size:17px}
+.ST-n span{font-size:14px;font-weight:700}
+.ST-n b{font-weight:800}
+.ST-bar{height:7px;background:#aaa;border-radius:4px;overflow:hidden}
+.ST-bar i{display:block;height:100%;background:#000}
+.IMP{position:absolute;top:334px;left:16px;width:768px;display:flex;flex-direction:column;gap:5px}
+.IMP div{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800}
+.FM{display:inline-flex;gap:3px;vertical-align:middle}
+.FM i{font-style:normal;width:20px;height:20px;border-radius:4px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;border:2px solid #000}
+.FM-w{background:#000;color:#fff}.FM-d{background:#aaa}.FM-l{background:#fff}
+.RB{position:absolute}
+.BIN{align-self:flex-start;margin-bottom:4px;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid #000;border-radius:6px;padding:2px 8px 2px 4px;font-size:14px;font-weight:700;z-index:2;white-space:nowrap}
+.BIN b{font-size:16px;font-weight:800;border-right:2px solid #000;padding-right:6px}
+.BIN.red{background:#000;color:#fff}.BIN.red b{border-color:#fff}
+.EV-none{font-size:18px;font-weight:600;color:#555;padding-top:6px}
+.EV-subs{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;border-top:1px solid #aaa;padding:7px 0 6px;white-space:nowrap;overflow:hidden}
+.EV-subs span{overflow:hidden;text-overflow:ellipsis}
+.EV-sn{margin-left:auto;flex:0 0 auto;font-size:13px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 5px}
+/* rugby: team sheets */
+.SH{position:absolute;top:50px;left:0;width:800px;height:52px;display:flex;align-items:center;justify-content:center;gap:18px;border-bottom:3px solid #000;font-size:24px;font-weight:800}
+.SH .dim{font-size:18px;font-weight:700}
+.F{position:absolute;top:110px;width:384px;height:{{ fh }}px;border:3px solid #000;border-radius:12px;padding:8px 8px 6px;display:flex;flex-direction:column}
+.F.a{left:8px}.F.b{left:408px}
+.F-t{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;padding:0 4px 6px}
+.F-fm{font-size:13px;font-weight:800;border:2px solid #000;border-radius:4px;padding:1px 4px;margin-right:2px;letter-spacing:.04em}
+.F-row{display:flex;justify-content:center;gap:6px;height:{{ frh }}px;align-items:center}
+.F-sep{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;color:#000;margin:1px 4px}
+.F-sep:after{content:"";flex:1 1 auto;border-top:2px dashed #aaa}
+.F-p{display:flex;align-items:center;gap:5px;max-width:120px;min-width:0}
+.F-n{flex:0 0 22px;height:22px;border-radius:11px;background:#000;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.F-nm{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.F-ev{flex:0 0 auto;display:flex;align-items:center;gap:1px}.F-ev b{font-size:13px;font-weight:800}
+.F-c{flex:0 0 auto;font-size:13px;font-weight:800;border:2px solid #000;border-radius:8px;padding:1px 3px}
+.F-p.off .F-n{background:#aaa}.F-p.off .F-nm{color:#000;text-decoration:line-through}
+.F-bh{margin-top:auto;border-top:2px solid #000;padding-top:6px;font-size:14px;font-weight:800;color:#000}
+.F-bench{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px}
+.F-bench .F-p{max-width:84px}
+.F-bench .F-nm{font-size:14px}
+.F-bench .F-n{flex-basis:20px;height:20px;font-size:13px;background:#fff;color:#000;border:2px solid #000}
+.F-bench .F-p.on .F-n{background:#000;color:#fff}
+.F-bench .F-p.on .F-nm{text-decoration:underline;text-decoration-thickness:2px}
+</style>
+
+<div class="k">
+{% if d.mode == "match" and d.focus %}
+  {% assign f = d.focus %}
+  <div class="k-hd">
+    <div class="k-hd-t">{{ f.comp }}{% if f.venue != "" and f.rugby %}<span class="k-hd-v">{% render "sp/ic", k: "pin", z: 16 %}{{ f.venue }}</span>{% endif %}</div>
+    {% if f.state == "in" %}<span class="k-live">Live</span>{% endif %}
+    <div class="k-hd-d">{{ d.updated }}</div>{% render "sp/st", extension: extension %}
+  </div>
+  {% if f.rugby and f.sheet %}
+  {% assign show_stats = false %}{% if f.state != "pre" and f.stats.size > 0 %}{% assign show_stats = true %}{% endif %}
+  <div class="SH">
+    <span class="tn">{% render "sp/lg", u: f.a.logo, ab: f.a.abbr, nm: f.a.name, d: f.a.lt, z: 34 %}{{ f.a.name }}{% if f.state != "pre" %} {{ f.a.score }}{% endif %}</span>
+    {% if f.state == "pre" and f.a.form.size > 0 %}{% render "sp/form", fm: f.a.form %}{% endif %}
+    <span class="dim">{% if f.state == "pre" %}Kick-off {{ f.day }} {{ f.time }}{% else %}Half time{% endif %}</span>
+    {% if f.state == "pre" and f.b.form.size > 0 %}{% render "sp/form", fm: f.b.form %}{% endif %}
+    <span class="tn">{% if f.state != "pre" %}{{ f.b.score }} {% endif %}{{ f.b.name }}{% render "sp/lg", u: f.b.logo, ab: f.b.abbr, nm: f.b.name, d: f.b.lt, z: 34 %}</span>
+  </div>
+  {% assign sides = "a,b" | split: "," %}
+  {% for s in sides %}
+    {% if s == "a" %}{% assign t = f.a %}{% else %}{% assign t = f.b %}{% endif %}
+    <div class="F {{ s }}">
+      <div class="F-t"><span class="tn">{% if t.r.formation != blank %}<span class="F-fm">{{ t.r.formation }}</span>{% endif %}{% render "sp/lg", u: t.logo, ab: t.abbr, nm: t.name, d: t.lt, z: 24 %}{{ t.name }}</span>{% if t.r.subs_on.size > 0 %}<span style="display:flex;align-items:center;gap:5px;">{% render "sp/ic", k: "on", z: 16 %}{{ t.r.subs_on.size }} on</span>{% endif %}</div>
+      {% for row in t.r.rows %}
+        {% assign sepi = t.r.sep | default: 3 %}{% if forloop.index0 == sepi %}<div class="F-sep">Backs</div>{% endif %}
+        <div class="F-row">{% for x in row %}{% render "sp/pl", x: x %}{% endfor %}</div>
+      {% endfor %}
+      <div class="F-bh">Bench</div>
+      <div class="F-bench">{% for x in t.r.bench %}<span class="F-p{% if x.on %} on{% endif %}"><span class="F-n">{{ x.n }}</span><span class="F-nm">{{ x.name }}</span></span>{% endfor %}</div>
+    </div>
+  {% endfor %}
+  {% if show_stats %}{% render "sp/stats", rows: f.stats, top: 412 %}{% elsif f.h2h %}<div class="IMP" style="top:446px;"><div class="dim" style="font-size:15px;">{{ f.h2h }}</div></div>{% endif %}
+
+  {% elsif f.rugby and f.a.r %}
+  {% assign sides = "a,b" | split: "," %}
+  <div class="RB">
+    <div class="RB-s a"><div class="RB-t">{% render "sp/lg", u: f.a.logo, ab: f.a.abbr, nm: f.a.name, d: f.a.lt, z: 56 %}<span class="RB-nm{% if f.a.name.size > 10 %} long{% endif %}">{{ f.a.name }}</span></div><span class="RB-sc">{% if f.state == "pre" %}&#8211;{% else %}{{ f.a.score }}{% endif %}</span></div>
+    <div class="RB-mid">
+      {% if f.state == "pre" %}<span class="RB-ph">Kick-off</span><span class="RB-min" style="font-size:20px;">{{ f.time }}</span>
+      {% elsif f.state == "post" %}<span class="RB-min" style="font-size:24px;">FT</span><span class="RB-ph">Full time</span>
+      {% elsif f.ht %}<span class="RB-min">HT</span><span class="RB-ph">Half time</span>
+      {% else %}{% render "sp/ic", k: "clock", z: 22 %}<span class="RB-min">{{ f.detail }}</span>{% endif %}
+    </div>
+    <div class="RB-s b"><div class="RB-t">{% render "sp/lg", u: f.b.logo, ab: f.b.abbr, nm: f.b.name, d: f.b.lt, z: 56 %}<span class="RB-nm{% if f.b.name.size > 10 %} long{% endif %}">{{ f.b.name }}</span></div><span class="RB-sc">{% if f.state == "pre" %}&#8211;{% else %}{{ f.b.score }}{% endif %}</span></div>
+  </div>
+  {% assign sides = "a,b" | split: "," %}
+  {% for s in sides %}
+    {% if s == "a" %}{% assign t = f.a %}{% else %}{% assign t = f.b %}{% endif %}
+    <div class="EV {{ s }}"{% if f.state == "post" %} style="height:156px;"{% endif %}>
+      {% if t.r.bin.size > 0 %}{% assign bx = t.r.bin | first %}<div class="BIN{% if bx.k == 'rc' %} red{% endif %}">{% render "sp/ic", k: bx.k, z: 18 %}<b>{% if t.r.bin.size > 1 %}{{ 15 | minus: t.r.bin.size }}{% else %}14{% endif %} players</b><span>{{ bx.name }}{% if bx.back != "" %} back {{ bx.back }}{% else %} sent off{% endif %}</span></div>{% endif %}
+      {% assign cap = 5 %}
+      {% assign nlim = cap | minus: t.r.cards.size %}{% if nlim < 2 %}{% assign nlim = 2 %}{% endif %}
+      {% assign evs = t.r.scores | slice: 0, nlim | concat: t.r.cards %}
+      {% for e in evs limit: cap %}
+        <div class="EV-r{% if e.k == 'yc' or e.k == 'rc' %} card{% endif %}">{% render "sp/ic", k: e.k, z: 24 %}<span class="EV-nm">{{ e.name }}</span>{% if e.n > 1 %}<span class="EV-x">&#215;{{ e.n }}</span>{% endif %}<span class="EV-m">{{ e.mins }}</span></div>
+      {% else %}
+        <div class="EV-none">{% if f.state == "pre" %}Yet to kick off{% else %}No points yet{% endif %}</div>
+      {% endfor %}
+      {% if f.state == "post" %}
+      {% elsif t.r.subs_on.size > 0 or t.r.subs_off.size > 0 %}
+        <div class="EV-subs">{% render "sp/ic", k: "on", z: 18 %}<span>{{ t.r.subs_recent | join: ", " }}</span><b class="EV-sn">{{ t.r.subs_n }}/{{ t.r.bench_n }}</b></div>
+      {% else %}
+        <div class="EV-subs dim">{% render "sp/ic", k: "on", z: 18 %}<span>No subs yet &#183; bench {{ t.r.bench.size }}</span></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  {% if f.state == "post" and f.stats.size > 0 or f.state == "post" and f.impact.size > 0 %}
+    <div class="IMP">{% for line in f.impact %}<div>{% render "sp/ic", k: "tbl", z: 20 %}{{ line }}</div>{% endfor %}</div>
+    {% if f.stats.size > 0 %}<div style="position:absolute;top:396px;left:0;width:800px;border-top:4px solid #000;"></div>{% render "sp/stats", rows: f.stats, top: 408 %}{% endif %}
+  {% else %}
+  <div class="M-strip">
+    {% assign strip = d.others | concat: d.next %}
+    {% for n in strip limit: 3 %}
+      <div class="M-cell">
+        <div class="N-a"><span class="ell">{% if n.sport == "cricket" %}{{ n.label }}{% else %}{{ n.comp }}{% endif %}</span></div>
+        <div class="N-b ell">{% render "sp/lg", u: n.a.logo, ab: n.a.abbr, nm: n.a.name, d: n.a.lt, z: 20 %} {{ n.a.name }}{% if n.state == "in" %} {{ n.a.score }}{% endif %} v {% render "sp/lg", u: n.b.logo, ab: n.b.abbr, nm: n.b.name, d: n.b.lt, z: 20 %} {{ n.b.name }}{% if n.state == "in" %} {{ n.b.score }}{% endif %}</div>
+        <div class="N-t">{% if n.paused %}{{ n.detail }}{% elsif n.state == "in" %}LIVE {{ n.detail }}{% else %}{{ n.day }} &#183; {{ n.time }}{% endif %}</div>
+      </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="M">
+    <div class="M-top">
+      <span class="ell">{{ f.label }}{% if f.venue != "" %} · {{ f.venue }}{% endif %}</span>
+      <span>{% if f.state == "pre" %}Starts {{ f.time }}{% elsif f.state == "post" %}Full time{% elsif f.sport != "cricket" or f.detail contains "Day" %}{{ f.detail }}{% endif %}</span>
+    </div>
+    {% assign sides = "a,b" | split: "," %}
+    {% for s in sides %}
+      {% if s == "a" %}{% assign t = f.a %}{% else %}{% assign t = f.b %}{% endif %}
+      <div class="M-team{% if f.state == 'post' and t.winner %} M-win{% endif %}">
+        {% render "sp/lg", u: t.logo, ab: t.abbr, nm: t.name, d: t.lt, z: 64 %}<div class="M-nm ell" style="margin-left:16px;">{{ t.name }}</div>
+        <div class="M-sc">
+          {% if t.sub != "" %}<div class="M-sub">{{ t.sub }}</div>{% endif %}
+          <div class="M-big">{% if t.score != "" %}{{ t.score }}{% elsif f.state == "pre" %}&#8212;{% else %}&#160;{% endif %}</div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="M-sum ell">{% if f.summary != "" %}{{ f.summary }}{% elsif f.state == "pre" %}{{ f.day }} {{ f.time }}{% endif %}</div>
+  <div class="M-strip">
+    {% assign strip = d.others | concat: d.next %}
+    {% for n in strip limit: 3 %}
+      <div class="M-cell">
+        <div class="N-a"><span class="ell">{% if n.sport == "cricket" %}{{ n.label }}{% else %}{{ n.comp }}{% endif %}</span></div>
+        <div class="N-b ell">{% render "sp/lg", u: n.a.logo, ab: n.a.abbr, nm: n.a.name, d: n.a.lt, z: 20 %} {{ n.a.name }}{% if n.state == "in" %} {{ n.a.score }}{% endif %} v {% render "sp/lg", u: n.b.logo, ab: n.b.abbr, nm: n.b.name, d: n.b.lt, z: 20 %} {{ n.b.name }}{% if n.state == "in" %} {{ n.b.score }}{% endif %}</div>
+        <div class="N-t">{% if n.paused %}{{ n.detail }}{% elsif n.state == "in" %}LIVE {{ n.detail }}{% else %}{{ n.day }} · {{ n.time }}{% endif %}</div>
+      </div>
+    {% else %}
+      <div class="M-cell"><div class="N-a">Next up</div><div class="N-b">Nothing else scheduled</div></div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+{% elsif d.mode == "overnight" %}
+  <div class="k-hd"><div class="k-hd-t">Overnight results</div><div class="k-hd-d">{{ d.date }}</div>{% render "sp/st", extension: extension %}</div>
+  <div class="O">
+    {% for r in d.overnight limit: 4 %}
+      <div class="O-r">
+        <div class="O-x">
+          <div class="O-c ell">{{ r.comp }}{% if r.sport == "cricket" %} · {{ r.label }}{% endif %}</div>
+          <div class="O-t ell">{% render "sp/lg", u: r.a.logo, ab: r.a.abbr, nm: r.a.name, d: r.a.lt, z: 36 %} {{ r.a.name }} {{ r.a.score }} <span class="dim">v</span> {% render "sp/lg", u: r.b.logo, ab: r.b.abbr, nm: r.b.name, d: r.b.lt, z: 36 %} {{ r.b.name }} {{ r.b.score }}</div>
+          {% if r.summary != "" %}<div class="O-s ell">{{ r.summary }}</div>{% endif %}
+        </div>
+        {% if r.result != "" %}<div class="badge{% if r.result != 'W' %} o{% endif %}">{{ r.result }}</div>{% endif %}
+      </div>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <div class="k-hd">
+    <div class="k-hd-t">Sport{% if p %} · {{ p.short }}{% endif %}</div>
+    <div class="k-hd-d">{{ d.date }} · {{ d.updated }}</div>{% render "sp/st", extension: extension %}
+  </div>
+  {% if p == nil %}
+    <div class="empty"><b>Off season</b><span>No followed competitions running right now</span></div>
+  {% else %}
+  <div class="L">
+    {% if p.kind == "series" %}
+      <div class="L-h"><div class="L-t ell">{{ p.title }}</div></div>
+      <div class="S-tal">
+        {% for t in p.tallies %}
+          <div class="S-box"><div class="S-fmt">{{ t.fmt }} SERIES</div>
+            <div class="S-num">{{ p.names[0] | slice: 0, 3 | upcase }} {{ t.a }}<span class="dim"> – </span>{{ t.b }} {{ p.names[1] | slice: 0, 3 | upcase }}</div></div>
+        {% else %}
+          <div class="S-box"><div class="S-fmt">SERIES</div><div class="S-num">Starts soon</div></div>
+        {% endfor %}
+      </div>
+      {% for m in p.matches %}
+        <div class="S-row{% if m.state == 'pre' %} up{% endif %}">
+          <div class="S-lab">{{ m.label }}</div>
+          <div class="S-mid ell">{% if m.state == "pre" %}{{ m.venue }}{% elsif m.summary != "" %}{{ m.summary }}{% else %}{{ m.a.score }} v {{ m.b.score }}{% endif %}</div>
+          <div class="S-when">{% if m.state == "in" %}LIVE{% elsif m.state == "pre" %}{{ m.day }} {{ m.time }}{% else %}{{ m.day }}{% endif %}</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="L-h"><div class="L-t ell">{{ p.title }}</div><div class="L-s">{{ p.season }}</div></div>
+      <table class="T">
+        <tr><th></th><th class="n">{% if p.group != p.title %}{{ p.group }}{% endif %}</th>{% for c in p.cols %}<th>{{ c }}</th>{% endfor %}</tr>
+        {% for r in p.rows %}
+          {% if r.gap %}
+            <tr class="gap"><td colspan="8">···</td></tr>
+          {% else %}
+            <tr{% if r.mine %} class="me"{% endif %}>
+              <td class="r">{{ r.rank }}</td>
+              <td class="n ell">{% render "sp/lg", u: r.logo, ab: r.abbr, nm: r.name, d: r.lt, z: 22 %} {{ r.name }}</td>
+              {% for v in r.cols %}<td{% if forloop.last %} class="pts"{% endif %}>{{ v }}</td>{% endfor %}
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </table>
+    {% endif %}
+  </div>
+  {% endif %}
+  <div class="R">
+    <div class="R-sec">
+      <div class="R-h k-lbl">Your teams next</div>
+      {% for n in d.next limit: 4 %}
+        <div class="N">
+          <div class="N-a"><span class="ell">{% if n.sport == "cricket" %}{{ n.label }}{% else %}{{ n.comp }}{% endif %}</span><span>{{ n.day }} {{ n.time }}</span></div>
+          <div class="N-b ell">{% render "sp/lg", u: n.a.logo, ab: n.a.abbr, nm: n.a.name, d: n.a.lt, z: 20 %} {{ n.a.name }} v {% render "sp/lg", u: n.b.logo, ab: n.b.abbr, nm: n.b.name, d: n.b.lt, z: 20 %} {{ n.b.name }}</div>
+        </div>
+      {% else %}
+        <div class="N"><div class="N-b dim">No fixtures soon</div></div>
+      {% endfor %}
+    </div>
+    {% if d.results.size > 0 %}
+    <div class="R-sec">
+      <div class="R-h k-lbl">Results</div>
+      {% for r in d.results limit: 2 %}
+        <div class="Rr">
+          <div class="Rr-x">
+            <div class="Rr-t ell">{% render "sp/lg", u: r.a.logo, ab: r.a.abbr, nm: r.a.name, d: r.a.lt, z: 18 %} {{ r.a.name }} {{ r.a.score }} v {% render "sp/lg", u: r.b.logo, ab: r.b.abbr, nm: r.b.name, d: r.b.lt, z: 18 %} {{ r.b.name }} {{ r.b.score }}</div>
+            <div class="Rr-s ell">{% if r.summary != "" %}{{ r.summary }}{% else %}{{ r.comp }} · {{ r.day }}{% endif %}</div>
+          </div>
+          {% if r.result != "" %}<div class="badge{% if r.result != 'W' %} o{% endif %}">{{ r.result }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+{% endif %}
+</div>

@@ -1,0 +1,261 @@
+{% comment %} Morning: next trains from your station + local weather. source_1 = TfNSW departure_mon, source_2 = Open-Meteo. {% endcomment %}
+{% template k21/wx %}{% assign cat = "na" %}{% unless code == nil %}{% assign c = code | plus: 0 %}{% if c <= 1 %}{% assign cat = "clear" %}{% elsif c == 2 %}{% assign cat = "part" %}{% elsif c == 3 %}{% assign cat = "cloud" %}{% elsif c == 45 or c == 48 %}{% assign cat = "fog" %}{% elsif c >= 51 and c <= 57 %}{% assign cat = "drizzle" %}{% elsif c >= 61 and c <= 67 %}{% assign cat = "rain" %}{% elsif c >= 71 and c <= 77 %}{% assign cat = "snow" %}{% elsif c >= 80 and c <= 82 %}{% assign cat = "showers" %}{% elsif c == 85 or c == 86 %}{% assign cat = "snow" %}{% elsif c >= 95 %}{% assign cat = "storm" %}{% endif %}{% endunless %}
+<svg width="{{ s }}" height="{{ s }}" viewBox="0 0 100 100" style="display:block;flex:0 0 auto;">
+{% case cat %}
+{% when "clear" %}{% if day == 0 %}<path d="M60 12 A38 38 0 1 0 88 70 A30 30 0 1 1 60 12 Z" fill="#000"/>{% else %}<circle cx="50" cy="50" r="19" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="50" y1="23" x2="50" y2="9" stroke-linecap="round"/><line x1="50" y1="77" x2="50" y2="91" stroke-linecap="round"/><line x1="23" y1="50" x2="9" y2="50" stroke-linecap="round"/><line x1="77" y1="50" x2="91" y2="50" stroke-linecap="round"/><line x1="69" y1="31" x2="79" y2="21" stroke-linecap="round"/><line x1="31" y1="69" x2="21" y2="79" stroke-linecap="round"/><line x1="31" y1="31" x2="21" y2="21" stroke-linecap="round"/><line x1="69" y1="69" x2="79" y2="79" stroke-linecap="round"/></g>{% endif %}
+{% when "part" %}{% if day == 0 %}<path d="M40 6 A28 28 0 1 0 64 46 A22 22 0 1 1 40 6 Z" fill="#000"/>{% else %}<circle cx="34" cy="34" r="14" fill="#000"/><g stroke="#000" stroke-width="6"><line x1="34" y1="12" x2="34" y2="4" stroke-linecap="round"/><line x1="12" y1="34" x2="4" y2="34" stroke-linecap="round"/><line x1="18" y1="18" x2="12" y2="12" stroke-linecap="round"/><line x1="50" y1="18" x2="56" y2="12" stroke-linecap="round"/><line x1="18" y1="50" x2="12" y2="56" stroke-linecap="round"/></g>{% endif %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(14 14) scale(0.86)" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+{% when "cloud" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 2)" fill="#000"/>
+{% when "fog" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -16)" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="14" y1="74" x2="86" y2="74" stroke-linecap="round"/><line x1="24" y1="88" x2="76" y2="88" stroke-linecap="round"/></g>
+{% when "drizzle" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><circle cx="32" cy="78" r="5" fill="#000"/><circle cx="50" cy="88" r="5" fill="#000"/><circle cx="68" cy="78" r="5" fill="#000"/>
+{% when "rain" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><g stroke="#000" stroke-width="7"><line x1="34" y1="72" x2="28" y2="92" stroke-linecap="round"/><line x1="52" y1="72" x2="46" y2="92" stroke-linecap="round"/><line x1="70" y1="72" x2="64" y2="92" stroke-linecap="round"/></g>
+{% when "showers" %}{% if day == 0 %}<path d="M40 2 A26 26 0 1 0 62 40 A20 20 0 1 1 40 2 Z" fill="#000"/>{% else %}<circle cx="32" cy="26" r="13" fill="#000"/><g stroke="#000" stroke-width="6"><line x1="32" y1="5" x2="32" y2="0" stroke-linecap="round"/><line x1="11" y1="26" x2="5" y2="26" stroke-linecap="round"/><line x1="17" y1="11" x2="12" y2="6" stroke-linecap="round"/><line x1="47" y1="11" x2="52" y2="6" stroke-linecap="round"/></g>{% endif %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(8 -8) scale(0.9)" fill="#fff" stroke="#000" stroke-width="8" stroke-linejoin="round"/><g stroke="#000" stroke-width="7"><line x1="42" y1="76" x2="36" y2="94" stroke-linecap="round"/><line x1="62" y1="76" x2="56" y2="94" stroke-linecap="round"/></g>
+{% when "storm" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -16)" fill="#000"/><polygon points="54,58 36,82 50,82 42,100 68,72 54,72 62,58" fill="#000" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+{% when "snow" %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" transform="translate(0 -14)" fill="#000"/><circle cx="30" cy="78" r="6" fill="#000"/><circle cx="50" cy="90" r="6" fill="#000"/><circle cx="70" cy="78" r="6" fill="#000"/>
+{% else %}<path d="M26 76 H74 A16 16 0 0 0 76 44 A24 24 0 0 0 30 40 A18 18 0 0 0 26 76 Z" fill="#fff" stroke="#000" stroke-width="7" stroke-dasharray="10 8"/>
+{% endcase %}
+</svg>{% endtemplate %}
+{% template k21/cond %}{% assign c = code | plus: 0 %}{% if code == nil %}&#8212;{% else %}{% case c %}{% when 0 %}{% if day == 0 %}Clear night{% else %}Sunny{% endif %}{% when 1 %}Mostly clear{% when 2 %}Partly cloudy{% when 3 %}Overcast{% when 45, 48 %}Fog{% when 51 %}Light drizzle{% when 53, 55 %}Drizzle{% when 56, 57 %}Icy drizzle{% when 61 %}Light rain{% when 63 %}Rain{% when 65 %}Heavy rain{% when 66, 67 %}Icy rain{% when 71, 73, 75, 77 %}Snow{% when 80 %}Showers{% when 81 %}Heavy showers{% when 82 %}Downpours{% when 85, 86 %}Snow showers{% when 95 %}Thunderstorm{% when 96, 99 %}Storm &amp; hail{% else %}&#8212;{% endcase %}{% endif %}{% endtemplate %}
+
+{% template k21/row %}{% assign plan_ts = e.departureTimePlanned | date: "%s" | plus: 0 %}{% assign est_raw = e.departureTimeEstimated | default: e.departureTimePlanned %}{% assign est_ts = est_raw | date: "%s" | plus: 0 %}{% assign mins = est_ts | minus: now_ts | divided_by: 60 %}{% assign delay = est_ts | minus: plan_ts | divided_by: 60 %}{% assign cx = false %}{% if e.isCancelled == true %}{% assign cx = true %}{% endif %}{% if e.realtimeStatus contains "CANCELLED" %}{% assign cx = true %}{% endif %}{% assign pl = "" %}{% assign ppl = "" %}{% if e.location.properties.platformName contains "Platform" %}{% assign pl = e.location.properties.platformName | remove: "Platform " %}{% assign ppl = e.location.properties.plannedPlatformName | remove: "Platform " %}{% endif %}{% assign bus = false %}{% if e.transportation.product.class == 5 or e.transportation.product.class == 11 %}{% assign bus = true %}{% endif %}
+<div class="t-row">
+  <span class="t-rt"{% if cx %} style="text-decoration:line-through;"{% endif %}>{{ est_ts | date: "%H:%M" }}</span>
+  <span class="t-rm">{% if cx %}<span class="k-inv">Cancelled</span>{% elsif mins <= 0 %}due{% elsif mins < 60 %}{{ mins }} min{% else %}{{ mins | divided_by: 60 }}h {{ mins | modulo: 60 }}m{% endif %}{% unless cx %}{% if delay > 0 %} <span class="k-inv">+{{ delay }}</span>{% endif %}{% endunless %}</span>
+  {% assign dn = e.transportation.destination.name %}{% unless dn contains dk %}<span class="t-rd">{{ dn | replace: " Junction", " Jn" }}</span>{% endunless %}
+  {% if bus %}<span class="k-inv">Bus</span>{% endif %}{% if pl != blank %}<span class="{% if ppl != blank and ppl != pl %}k-inv{% else %}k-pill{% endif %}">P{{ pl }}</span>{% endif %}
+</div>{% endtemplate %}
+{% assign now_ts = 'now' | date: "%s" | plus: 0 %}
+{% assign want = extension.values.dest_match | split: "," %}
+{% assign o_lbl = extension.values.origin_label | default: "Origin" %}{% assign d_lbl = extension.values.dest_label | default: "City" %}{% assign d_key = want | first | strip %}
+{% assign limit = extension.values.count | plus: 0 %}{% if limit < 2 %}{% assign limit = 4 %}{% endif %}
+{% comment %} Terminus numbers sources by the feeds that returned data: if TfNSW fails, the weather arrives as source_1. Find it by content. {% endcomment %}
+{% assign wx = source_2 %}{% if source_1.current %}{% assign wx = source_1 %}{% endif %}
+{% assign cur = wx.current %}
+{% assign day = wx.daily %}
+{% assign k_stale_ts = 0 %}
+{% assign evs = source_1.stopEvents %}
+{% assign feed_ok = false %}{% if evs and evs.size > 0 %}{% assign feed_ok = true %}{% endif %}
+
+{% comment %} Pass 1: indices of upcoming matching departures. Pass 2: hero = first not cancelled. {% endcomment %}
+{% assign idx = "" %}{% assign n = 0 %}{% assign latest_ts = 0 %}
+{% for e in evs %}
+  {% assign ev_ts = e.departureTimeEstimated | default: e.departureTimePlanned | date: "%s" | plus: 0 %}
+  {% if ev_ts > latest_ts %}{% assign latest_ts = ev_ts %}{% endif %}
+  {% if n >= limit %}{% continue %}{% endif %}
+  {% if ev_ts < now_ts %}{% continue %}{% endif %}
+  {% assign dest = e.transportation.destination.name %}
+  {% assign hit = false %}
+  {% for w in want %}{% assign wt = w | strip %}{% if wt != blank and dest contains wt %}{% assign hit = true %}{% endif %}{% endfor %}
+  {% unless hit %}{% continue %}{% endunless %}
+  {% assign idx = idx | append: forloop.index0 | append: "," %}{% assign n = n | plus: 1 %}
+{% endfor %}
+{% comment %} Feed returned but everything in it is already in the past: it is stale. {% endcomment %}
+{% if feed_ok and latest_ts < now_ts %}{% assign k_stale_ts = latest_ts %}{% endif %}
+{% assign idxs = idx | split: "," %}
+{% assign al_kw = "buses replace|trackwork|track work|delay|cancel|not running|no trains|disrupt|changed timetable|reduced|limited service|signal|power supply|incident|altered|suspended" | split: "|" %}
+{% assign al_corr = extension.values.alert_stations | default: "" | downcase | split: "|" %}
+{% assign al_away = extension.values.alert_ignore | default: "" | downcase | split: "|" %}
+{% assign al_n = 0 %}{% assign al_t = "" %}{% assign al_k = "" %}{% assign al_seen = "|" %}
+{% for i in idxs %}{% assign j = i | plus: 0 %}{% for info in evs[j].infos %}{% unless al_seen contains info.id %}{% assign al_seen = al_seen | append: info.id | append: "|" %}{% capture t %} {{ info.subtitle | downcase | replace: ",", " " | replace: ".", " " | replace: "-", " " | replace: "(", " " | replace: ")", " " | replace: "/", " " }} {% endcapture %}{% assign hit = false %}{% for kw in al_kw %}{% if t contains kw %}{% assign hit = true %}{% break %}{% endif %}{% endfor %}{% if hit %}{% assign rel = "none" %}{% for c in al_corr %}{% capture cc %} {{ c }} {% endcapture %}{% if t contains cc %}{% assign rel = "yes" %}{% break %}{% endif %}{% endfor %}{% if rel == "none" %}{% assign t2 = t %}{% for c in al_corr %}{% capture cc %} {{ c }} {% endcapture %}{% assign t2 = t2 | replace: cc, " " %}{% endfor %}{% for c in al_away %}{% capture cc %} {{ c }} {% endcapture %}{% if t2 contains cc %}{% assign rel = "no" %}{% break %}{% endif %}{% endfor %}{% endif %}{% unless rel == "no" %}{% assign al_n = al_n | plus: 1 %}{% if al_n == 1 %}{% assign al_t = info.subtitle | replace: "&#x27;", "'" %}{% if t contains "buses replace" or t contains "trackwork" or t contains "track work" %}{% assign al_k = "Trackwork" %}{% else %}{% assign al_k = "Service alert" %}{% endif %}{% endif %}{% endunless %}{% endif %}{% endunless %}{% endfor %}{% endfor %}
+{% assign hero = -1 %}
+{% for i in idxs %}
+  {% assign j = i | plus: 0 %}{% assign e = evs[j] %}
+  {% unless e.isCancelled == true or e.realtimeStatus contains "CANCELLED" %}{% assign hero = j %}{% break %}{% endunless %}
+{% endfor %}
+
+<style>
+.k{position:fixed;top:0;left:0;width:800px;height:480px;background:#fff;color:#000;font-family:"Inter","Inter Variable","DejaVu Sans",sans-serif;font-feature-settings:"tnum" 1;line-height:1;overflow:hidden;-webkit-font-smoothing:antialiased}
+.k *{box-sizing:border-box}
+.k-hd{position:absolute;top:0;left:0;width:800px;height:50px;background:#000;color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px 0 14px}
+.k-hd-t{flex:1 1 auto;font-size:24px;font-weight:800;white-space:nowrap;overflow:hidden}
+.k-hd-d{flex:0 0 auto;font-size:19px;font-weight:700;white-space:nowrap}
+.k-hd-s{flex:0 0 auto;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:800;white-space:nowrap}
+.k-stale{background:#fff;color:#000;padding:4px 7px;border-radius:4px;font-size:15px;font-weight:800;letter-spacing:.06em}
+.k-lbl{font-size:16px;font-weight:700}
+.k-b{position:absolute;top:50px;left:0;width:800px;height:430px}
+.k-pill{display:inline-block;border:3px solid #000;border-radius:6px;padding:4px 7px 3px;font-size:16px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.k-inv{display:inline-block;background:#000;color:#fff;border-radius:6px;padding:5px 8px 4px;font-size:16px;font-weight:800;letter-spacing:.04em;white-space:nowrap}
+.k-msg{position:absolute;top:50px;left:0;width:800px;height:430px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center}
+.k-msg-h{font-size:40px;font-weight:800}
+.k-msg-p{font-size:22px;font-weight:600}
+</style>
+
+<style>
+.t-left{position:absolute;top:12px;left:16px;width:524px;height:410px}
+.t-hero{background:#000;color:#fff;border-radius:14px;height:204px;padding:14px 20px 14px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.t-h1{display:flex;align-items:center;justify-content:space-between}
+.t-h2{display:flex;align-items:flex-end;justify-content:space-between}
+.t-ht{font-size:116px;font-weight:800;letter-spacing:-.04em;line-height:.82}
+.t-hc{display:flex;flex-direction:column;align-items:flex-end;gap:6px;line-height:.82}
+.t-hcn{font-size:88px;font-weight:800;letter-spacing:-.04em}
+.t-hcu{font-size:22px;font-weight:700}
+.t-h3{font-size:21px;font-weight:700;display:flex;gap:10px;align-items:center}
+.t-wchip{background:#fff;color:#000;border-radius:6px;padding:5px 9px 4px;font-size:18px;font-weight:800;letter-spacing:.04em}
+.t-rows{margin-top:6px}
+.t-row{display:flex;align-items:center;gap:12px;height:66px;border-bottom:3px solid #000}
+.t-row:last-child{border-bottom:none}
+.t-rt{flex:0 0 138px;font-size:46px;font-weight:800;letter-spacing:-.03em}
+.t-rm{flex:1 1 auto;font-size:24px;font-weight:700;white-space:nowrap}
+.t-rd{flex:0 0 auto;font-size:17px;font-weight:700}
+.t-right{position:absolute;top:12px;left:556px;width:228px;height:410px;display:flex;flex-direction:column}
+.t-wtop{display:flex;align-items:center;gap:4px;margin-top:6px}
+.t-wtemp{font-size:84px;font-weight:800;letter-spacing:-.05em}
+.t-wcond{font-size:23px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden}
+.t-wrule{height:3px;background:#000;margin:12px 0 10px}
+.t-wl{display:flex;justify-content:space-between;align-items:baseline;font-size:20px;font-weight:600;margin-bottom:8px}
+.t-wl b{font-size:24px;font-weight:800}
+.t-mini{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:6px;border-bottom:3px solid #000}
+.t-mb{flex:1 1 0;background:#000;border-radius:2px 2px 0 0}
+.t-ml{display:flex;gap:5px;margin-top:3px}
+.t-brolly{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;width:100%;padding:0 8px;border:3px solid #000;border-radius:10px;font-size:18px;font-weight:800;white-space:nowrap;overflow:hidden}
+.t-brolly svg{width:22px;height:22px;flex:0 0 22px!important}
+.t-brolly span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.t-ml span{flex:1 1 0;text-align:center;font-size:13px;font-weight:700}
+.t-temps{display:flex;align-items:flex-end;gap:5px;height:44px;margin-top:6px;border-bottom:3px solid #000}
+.t-temps span{flex:1 1 0;text-align:center;font-size:17px;font-weight:800}
+.t-alert{display:flex;align-items:center;gap:12px;height:56px;margin-top:6px;background:#000;color:#fff;border-radius:10px;padding:0 14px}
+.t-alert-x{display:flex;flex-direction:column;gap:4px;min-width:0}
+.t-alert-k{font-size:14px;font-weight:700}
+.t-alert-m{font-size:17px;font-weight:800;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
+</style>
+<div class="k">
+  <div class="k-hd">
+    <svg width="30" height="30" viewBox="0 0 100 100" style="flex:0 0 30px;"><circle cx="50" cy="50" r="50" fill="#fff"/><path d="M20 23h60v16H58v38H42V39H20z" fill="#000"/></svg>
+    <span class="k-hd-t">{{ o_lbl }} &#8594; {{ d_lbl }}</span>
+    {% comment %} Header right side: date, as-of time (or stale badge), wifi + battery. Expects k_stale_ts (0 = fresh). {% endcomment %}
+<span class="k-hd-d">{{ 'now' | date: "%a %-d %b" }}</span>
+<span class="k-hd-s">
+{% if k_stale_ts > 0 %}<span class="k-stale">Data {{ k_stale_ts | date: "%H:%M" }}</span>{% else %}<span style="font-size:19px;font-weight:700;">{{ 'now' | date: "%H:%M" }}</span>{% endif %}
+{% assign k_wp = extension.device.wifi_percentage %}
+{% if k_wp %}
+<svg width="22" height="18" viewBox="0 0 22 18">
+<rect x="0" y="13" width="4" height="5" fill="{% if k_wp > 0 %}#fff{% else %}#555{% endif %}"/>
+<rect x="6" y="9" width="4" height="9" fill="{% if k_wp >= 40 %}#fff{% else %}#555{% endif %}"/>
+<rect x="12" y="5" width="4" height="13" fill="{% if k_wp >= 60 %}#fff{% else %}#555{% endif %}"/>
+<rect x="18" y="0" width="4" height="18" fill="{% if k_wp >= 80 %}#fff{% else %}#555{% endif %}"/>
+</svg>
+{% endif %}
+{% assign k_bp = extension.device.battery_percentage %}
+{% if k_bp %}
+{% assign k_bw = k_bp | times: 20 | divided_by: 100 %}{% if k_bw < 1 %}{% assign k_bw = 1 %}{% endif %}
+<svg width="30" height="16" viewBox="0 0 30 16">
+<rect x="1.5" y="1.5" width="24" height="13" rx="2.5" fill="none" stroke="#fff" stroke-width="2.5"/>
+<rect x="27" y="5" width="3" height="6" fill="#fff"/>
+<rect x="4" y="4" width="{{ k_bw }}" height="8" fill="#fff"/>
+</svg>
+{% if k_bp < 20 %}<span class="k-stale">Charge {{ k_bp }}%</span>{% else %}<span>{{ k_bp }}%{% if extension.data.battery_days %}<span style="font-weight:700;opacity:.85"> · ~{{ extension.data.battery_days }}d</span>{% endif %}</span>{% endif %}
+{% endif %}
+</span>
+
+  </div>
+
+  <div class="k-b">
+    <div class="t-left">
+    {% if hero >= 0 %}
+      {% assign e = evs[hero] %}
+      {% assign plan_ts = e.departureTimePlanned | date: "%s" | plus: 0 %}
+      {% assign est_raw = e.departureTimeEstimated | default: e.departureTimePlanned %}
+      {% assign est_ts = est_raw | date: "%s" | plus: 0 %}
+      {% assign mins = est_ts | minus: now_ts | divided_by: 60 %}
+      {% assign delay = est_ts | minus: plan_ts | divided_by: 60 %}
+      {% assign pl = "" %}{% assign ppl = "" %}{% if e.location.properties.platformName contains "Platform" %}{% assign pl = e.location.properties.platformName | remove: "Platform " %}{% assign ppl = e.location.properties.plannedPlatformName | remove: "Platform " %}{% endif %}
+      {% assign bus = false %}{% if e.transportation.product.class == 5 or e.transportation.product.class == 11 %}{% assign bus = true %}{% endif %}
+      {% assign dn = e.transportation.destination.name %}
+      <div class="t-hero">
+        <div class="t-h1">
+          <span class="k-lbl">Next train{% if dn contains d_key %} to {{ d_lbl }}{% else %} &#183; {{ dn }}{% endif %}</span>
+          {% if bus %}<span class="t-wchip">Replacement bus</span>{% elsif pl != blank %}<span class="t-wchip">{% if ppl != blank and ppl != pl %}Now {% endif %}Platform {{ pl }}</span>{% endif %}
+        </div>
+        <div class="t-h2">
+          <span class="t-ht">{{ est_ts | date: "%H:%M" }}</span>
+          <span class="t-hc">
+            {% if mins <= 0 %}<span class="t-hcn" style="font-size:60px;">Due</span>
+            {% elsif mins < 60 %}<span class="t-hcn">{{ mins }}</span><span class="t-hcu">min</span>
+            {% else %}<span class="t-hcn">{{ mins | divided_by: 60 }}h</span><span class="t-hcu">{{ mins | modulo: 60 }}m</span>{% endif %}
+          </span>
+        </div>
+        <div class="t-h3">
+          {% if e.departureTimeEstimated == nil %}<span>Timetabled &#183; no live data</span>
+          {% elsif delay > 0 %}<span class="t-wchip">{{ delay }} min late</span><span>was {{ plan_ts | date: "%H:%M" }}</span>
+          {% elsif delay < 0 %}<span>{{ delay | abs }} min early</span>
+          {% else %}<span>On time</span>{% endif %}
+        </div>
+      </div>
+      {% assign rmax = 3 %}{% if al_n > 0 %}{% assign rmax = 2 %}{% endif %}
+      <div class="t-rows">
+        {% assign r = 0 %}
+        {% for i in idxs %}
+          {% assign j = i | plus: 0 %}
+          {% if j == hero %}{% continue %}{% endif %}
+          {% if r >= rmax %}{% break %}{% endif %}
+          {% render "k21/row", e: evs[j], now_ts: now_ts, dk: d_key %}
+          {% assign r = r | plus: 1 %}
+        {% endfor %}
+      </div>
+      {% if al_n > 0 %}<div class="t-alert"><svg width="30" height="30" viewBox="0 0 24 24" style="flex:0 0 30px;"><path d="M12 2 L23 21 H1 Z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><rect x="10.8" y="8.5" width="2.4" height="7" rx="1" fill="#000"/><circle cx="12" cy="18.3" r="1.4" fill="#000"/></svg><div class="t-alert-x"><span class="t-alert-k">{{ al_k }}{% if al_n > 1 %} &#183; +{{ al_n | minus: 1 }} more{% endif %}</span><span class="t-alert-m">{{ al_t }}</span></div></div>{% endif %}
+    {% else %}
+      <div class="t-hero" style="height:{% if idxs.size > 0 %}204{% else %}408{% endif %}px;justify-content:center;align-items:flex-start;gap:16px;padding:20px 28px;">
+        <span class="k-lbl">Next train to {{ d_lbl }}</span>
+        {% if feed_ok and k_stale_ts == 0 %}
+          <span style="font-size:44px;font-weight:800;">No trains soon</span>
+          <span style="font-size:20px;font-weight:600;">Nothing to {{ d_lbl }} in the live feed right now.</span>
+        {% else %}
+          <span style="font-size:48px;font-weight:800;line-height:1.05;">Live times<br>unavailable</span>
+          <span style="font-size:21px;font-weight:600;line-height:1.3;">{% if feed_ok %}TfNSW data is out of date.{% else %}TfNSW didn't answer.{% endif %}<br>Check the Opal app. Retrying each refresh.</span>
+        {% endif %}
+      </div>
+      {% if idxs.size > 0 %}
+      <div class="t-rows">
+        {% for i in idxs limit: 3 %}{% assign j = i | plus: 0 %}{% render "k21/row", e: evs[j], now_ts: now_ts, dk: d_key %}{% endfor %}
+      </div>
+      {% endif %}
+    {% endif %}
+    </div>
+
+    <div class="t-right">
+    {% if cur and cur.temperature_2m != nil %}
+      {% assign is_day = cur.is_day | default: 1 %}
+      <span class="k-lbl">{{ extension.values.location_name | default: "Weather" }}</span>
+      <div class="t-wtop">
+        {% render "k21/wx", code: cur.weather_code, day: is_day, s: 78 %}
+        <span class="t-wtemp">{{ cur.temperature_2m | round }}&#176;</span>
+      </div>
+      <div class="t-wcond">{% render "k21/cond", code: cur.weather_code, day: is_day %}</div>
+      <div class="t-wrule"></div>
+      <div class="t-wl"><span>Today</span><span><b>{{ day.temperature_2m_max[0] | round }}&#176;</b> / {{ day.temperature_2m_min[0] | round }}&#176;</span></div>
+      {% assign rp = day.precipitation_probability_max[0] | default: 0 %}
+      <div class="t-wl"><span>Rain</span><span>{% if rp >= 60 %}<span class="k-inv" style="font-size:20px;padding:3px 7px 2px;">{{ rp }}%</span>{% else %}<b>{{ rp }}%</b>{% endif %}</span></div>
+      {% if cur.wind_speed_10m %}<div class="t-wl"><span>Wind</span><span><b>{{ cur.wind_speed_10m | round }}</b> km/h</span></div>{% endif %}
+      {% assign hp = wx.hourly.precipitation_probability %}
+      {% assign ht = wx.hourly.temperature_2m %}
+      {% if hp and hp.size > 0 %}
+        {% assign pmax = 0 %}{% for p in hp limit: 6 %}{% if p > pmax %}{% assign pmax = p %}{% endif %}{% endfor %}
+        {% if pmax < 30 and ht and ht.size > 0 %}
+          {% assign tmin = 999 %}{% assign tmax = -999 %}{% for v in ht limit: 6 %}{% assign tv = v | round %}{% if tv < tmin %}{% assign tmin = tv %}{% endif %}{% if tv > tmax %}{% assign tmax = tv %}{% endif %}{% endfor %}
+          {% assign rng = tmax | minus: tmin %}{% if rng < 3 %}{% assign rng = 3 %}{% endif %}
+          <span class="k-lbl" style="margin-top:4px;font-size:13px;">Dry &#183; temp next 6 hours</span>
+          <div class="t-temps">{% for v in ht limit: 6 %}{% assign tv = v | round %}{% assign off = tv | minus: tmin | times: 16 | divided_by: rng %}<span style="padding-bottom:{{ off | plus: 3 }}px;">{{ tv }}&#176;</span>{% endfor %}</div>
+        {% else %}
+          <span class="k-lbl" style="margin-top:4px;font-size:13px;">Rain &#183; next 6 hours</span>
+          <div class="t-mini">
+            {% for p in hp limit: 6 %}{% assign h = p | default: 0 | times: 40 | divided_by: 100 %}{% if h < 2 %}{% assign h = 2 %}{% endif %}<div class="t-mb" style="height:{{ h }}px;{% if p < 30 %}background:#aaa;{% endif %}"></div>{% endfor %}
+          </div>
+        {% endif %}
+        <div class="t-ml">{% for t in wx.hourly.time limit: 6 %}<span>{{ t | date: "%-l%P" | remove: "m" }}</span>{% endfor %}</div>
+      {% endif %}
+      <div style="flex:1 1 auto;"></div>
+      {% if rp >= 60 %}<div class="t-brolly" style="background:#000;color:#fff;"><svg width="26" height="26" viewBox="0 0 100 100" style="flex:0 0 26px;"><path d="M6 52 A44 44 0 0 1 94 52 Z" fill="#fff"/><path d="M50 52 V84 A9 9 0 0 1 32 84" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/></svg><span>Take a brolly</span></div>
+      {% elsif rp >= 30 %}<div class="t-brolly"><svg width="26" height="26" viewBox="0 0 100 100" style="flex:0 0 26px;"><path d="M6 52 A44 44 0 0 1 94 52 Z" fill="#000"/><path d="M50 52 V84 A9 9 0 0 1 32 84" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/></svg><span>Maybe a brolly</span></div>
+      {% else %}<div class="t-brolly"><svg width="26" height="26" viewBox="0 0 100 100" style="flex:0 0 26px;"><path d="M6 52 A44 44 0 0 1 94 52 Z" fill="#000"/><path d="M50 52 V84 A9 9 0 0 1 32 84" fill="none" stroke="#000" stroke-width="9" stroke-linecap="round"/></svg><span>No brolly needed</span></div>{% endif %}
+    {% else %}
+      <span class="k-lbl">Weather</span>
+      <div style="margin-top:20px;">{% render "k21/wx", code: nil, day: 1, s: 90 %}</div>
+      <span style="font-size:24px;font-weight:800;margin-top:12px;">Unavailable</span>
+      <span style="font-size:18px;font-weight:600;margin-top:8px;line-height:1.25;">Open-Meteo didn't answer. Retrying each refresh.</span>
+    {% endif %}
+    </div>
+  </div>
+</div>
+
+
+

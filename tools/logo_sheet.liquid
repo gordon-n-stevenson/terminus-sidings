@@ -1,0 +1,16 @@
+{% template sp/lg %}{% if u != blank %}<img class="lg{% if d == 'light' %} lgd{% elsif d == 'dark' %} lgk{% elsif d == 'inv' %} lgi{% endif %}" src="{{ u }}" style="width:{{ z }}px;height:{{ z }}px;">{% else %}{% assign ini = ab %}{% if ini == blank %}{% assign ws = nm | default: "?" | split: " " %}{% assign ini = "" %}{% for w in ws limit: 2 %}{% assign c1 = w | slice: 0, 1 %}{% assign ini = ini | append: c1 %}{% endfor %}{% endif %}<span class="lg lgx" style="width:{{ z }}px;height:{{ z }}px;font-size:{{ z | times: 38 | divided_by: 100 }}px;">{{ ini | upcase | slice: 0, 3 }}</span>{% endif %}{% endtemplate %}
+<style>
+.k{position:fixed;top:0;left:0;width:800px;height:480px;background:#fff;color:#000;font-family:"Inter",sans-serif;overflow:hidden}
+.g{display:flex;flex-wrap:wrap;gap:4px;padding:6px}
+.c{width:94px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #aaa;border-radius:6px}
+.c span{font-size:10px;font-weight:700;max-width:90px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lg{display:inline-block;vertical-align:middle;object-fit:contain;filter:grayscale(1) contrast(1.6) brightness(.85);flex:0 0 auto}
+.lgd{filter:grayscale(1) brightness(.7) contrast(2.2)}
+.lgi{filter:invert(1)}
+.lgk{filter:grayscale(1) brightness(1.5) contrast(1.1)}
+.lgx{border-radius:50%;background:#000;color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center;filter:none;letter-spacing:-.02em}
+</style>
+<div class="k"><div class="g">
+{% assign from = page | default: 0 %}
+{% for x in source_1.items offset: OFFSET limit: 40 %}<div class="c">{% render "sp/lg", u: x.logo, ab: x.abbr, nm: x.name, d: x.lt, z: 44 %}<span>{{ x.name }}</span></div>{% endfor %}
+</div></div>

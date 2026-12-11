@@ -1,0 +1,37 @@
+name: Upstream watch
+# Weekly: has the latest Terminus release changed any file our overrides/patch replace?
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare overridden files with the latest Terminus release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/usetrmnl/terminus/releases/latest --jq .tag_name)
+          base=$(ls terminus/upstream | sort -V | tail -1)
+          changed=""
+          while IFS= read -r f; do
+            rel=${f#terminus/upstream/$base/}
+            if ! curl -fsSL "https://raw.githubusercontent.com/usetrmnl/terminus/$tag/$rel" | diff -q - "$f" >/dev/null; then
+              changed="$changed\n- \`$rel\`"
+            fi
+          done < <(find "terminus/upstream/$base" -type f)
+          if [ -n "$changed" ]; then
+            title="Terminus $tag changed files we override"
+            if ! gh issue list --state open --search "$title in:title" --json number --jq '.[0].number' | grep -q .; then
+              printf "Terminus %s differs from %s (our baseline) in:%b\n\nRe-apply terminus/overrides and terminus/patches against the new files, then add terminus/upstream/%s/." "$tag" "$base" "$changed" "$tag" \
+                | gh issue create --title "$title" --body-file -
+            fi
+          else
+            echo "No changes since $base (latest $tag)."
+          fi

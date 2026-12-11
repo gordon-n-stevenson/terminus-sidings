@@ -1,0 +1,7 @@
+line-length = 145
+target-version = "py310"
+
+[lint]
+select = ["E", "F", "W"]
+# sportlib modules share names through `from .common import *`
+ignore = ["F403", "F405", "E731", "E741"]

@@ -1,0 +1,70 @@
+version: 0.85.0
+name: sidings_trains_home
+label: 'Trains: trips home'
+description: Next trips home with arrival times and progress (TfNSW Trip Planner), alerts, tonight/tomorrow weather.
+mode: text
+kind: poll
+tags: []
+static_body: {}
+fields:
+- name: TfNSW API Key
+  default: ''
+  keyname: api_key
+  field_type: string
+- name: Origin stop ID
+  default: '10101100'
+  keyname: origin
+  field_type: string
+- name: Trips to show
+  default: '4'
+  keyname: count
+  field_type: string
+- name: Destination stop ID
+  default: ''
+  keyname: dest
+  field_type: string
+- name: Latitude
+  default: '-33.8688'
+  keyname: latitude
+  field_type: string
+- name: Longitude
+  default: '151.2093'
+  keyname: longitude
+  field_type: string
+- name: Origin label
+  default: City
+  keyname: origin_label
+  field_type: string
+- name: Destination label
+  default: Home
+  keyname: dest_label
+  field_type: string
+- name: 'Alert stations (| separated: stations on your trip)'
+  default: ''
+  keyname: alert_stations
+  field_type: string
+- name: Ignore alerts naming only these stations (| separated)
+  default: ''
+  keyname: alert_ignore
+  field_type: string
+data:
+  values: {}
+interval: 5
+unit: minute
+days: []
+last_day_of_month: false
+exchanges:
+- headers:
+    Authorization: apikey {{ extension.values.api_key }}
+  verb: get
+  body: null
+  template: 'https://api.transport.nsw.gov.au/v1/tp/trip?outputFormat=rapidJSON&coordOutputFormat=EPSG:4326&depArrMacro=dep&itdDate={{
+    ''now'' | date: ''%s'' | minus: 7200 | date: ''%Y%m%d'' }}&itdTime={{ ''now'' | date: ''%s'' | minus: 7200 | date: ''%H%M''
+    }}&type_origin=any&name_origin={{ extension.values.origin }}&type_destination=any&name_destination={{ extension.values.dest
+    }}&calcNumberOfTrips=12&TfNSWTR=true&version=10.2.1.42'
+- headers: {}
+  verb: get
+  body: {}
+  template: https://api.open-meteo.com/v1/forecast?latitude={{ extension.values.latitude }}&longitude={{ extension.values.longitude
+    }}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3
+start_at: '2026-01-01T00:00:00+00:00'

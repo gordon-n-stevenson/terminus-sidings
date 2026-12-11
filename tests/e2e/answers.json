@@ -1,0 +1,10 @@
+{
+  "screens": ["weather", "trains-departures", "trains-home", "sport"],
+  "device_id": "1",
+  "settings": {
+    "weather": {"latitude": "-33.8688", "longitude": "151.2093", "location_name": "Sydney"},
+    "trains-departures": {"origin_stop": "10101100", "dest_match": "Parramatta", "origin_label": "Central",
+                          "dest_label": "Parramatta", "api_key": ""},
+    "trains-home": {"origin": "10101100", "origin_label": "Central", "dest_label": "Home", "api_key": ""}
+  }
+}

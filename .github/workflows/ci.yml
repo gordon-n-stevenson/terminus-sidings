@@ -1,0 +1,39 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Rule tests
+        run: python -m unittest discover -s sport/tests -v
+      - name: Lint Python
+        run: pipx run ruff check .
+      - name: Lint shell
+        run: shellcheck -S warning scripts/*.sh tools/*.sh sport/*.sh tests/e2e/run.sh
+      - name: Config and extension files parse
+        run: |
+          python -c "import json; json.load(open('config.example.json'))"
+          python -c "import yaml, glob; [yaml.safe_load(open(f)) for f in glob.glob('extensions/*/configuration.yml')]"
+      - name: Extensions carry no personal settings
+        run: |
+          python - <<'PY'
+          import glob, yaml, sys
+          bad = [f for f in glob.glob("extensions/*/configuration.yml") if (yaml.safe_load(open(f)).get("data") or {}).get("values")]
+          sys.exit(f"settings values found in: {bad}" if bad else 0)
+          PY
+      - name: Build import zips
+        run: python tools/build_extensions.py
+      - name: Secret scan (whole history)
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact

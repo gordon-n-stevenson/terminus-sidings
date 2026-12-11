@@ -1,0 +1,39 @@
+--- a/app/structs/device.rb
++++ b/app/structs/device.rb
+@@ -86,17 +86,28 @@
+ 
+       private
+ 
++      # Interpolate over a standard single-cell LiPo discharge curve
++      # (4.20 V = 100 %, 3.27 V and below = 0 %) instead of upstream's clamped linear scale.
++      LIPO_CURVE = [
++        [4.20, 100], [4.15, 95], [4.11, 90], [4.08, 85], [4.02, 80], [3.98, 75],
++        [3.95, 70], [3.91, 65], [3.87, 60], [3.85, 55], [3.84, 50], [3.82, 45],
++        [3.80, 40], [3.79, 35], [3.77, 30], [3.75, 25], [3.73, 20], [3.71, 15],
++        [3.69, 10], [3.61, 5], [3.27, 0]
++      ].freeze
++
+       def battery_voltage_to_percent
+-        raw = ((battery_voltage - 3) / 0.012).round 2
++        volts = battery_voltage.to_f
++
++        return 100 if volts >= LIPO_CURVE.first.first
++        return 0 if volts <= LIPO_CURVE.last.first
+ 
+-        case raw
+-          when 88.. then 100
+-          when 85.. then 95
+-          when 83.. then 90
+-          when 10.. then raw.round 2
+-          when ..0 then 0
+-          else 1
++        LIPO_CURVE.each_cons 2 do |(high_v, high_p), (low_v, low_p)|
++          next unless volts >= low_v
++
++          return (low_p + ((volts - low_v) / (high_v - low_v) * (high_p - low_p))).round
+         end
++
++        0
+       end
+     end
+   end

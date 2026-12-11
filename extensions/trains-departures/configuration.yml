@@ -1,0 +1,77 @@
+version: 0.85.0
+name: sidings_trains_departures
+label: 'Trains: departures + weather'
+description: Next Sydney Trains departures from your station (TfNSW), service alerts, and local weather (Open-Meteo).
+mode: text
+kind: poll
+tags: []
+static_body: {}
+fields:
+- name: Origin stop ID
+  default: ''
+  keyname: origin_stop
+  field_type: string
+- name: TfNSW API Key
+  default: ''
+  keyname: api_key
+  field_type: string
+- name: Destination matches
+  default: Central,Bondi Junction
+  keyname: dest_match
+  field_type: string
+- name: Departures to show
+  default: '3'
+  keyname: count
+  field_type: string
+- name: Temperature unit
+  default: celsius
+  keyname: temp_unit
+  field_type: string
+- name: Latitude
+  default: '-33.8688'
+  keyname: latitude
+  field_type: string
+- name: Longitude
+  default: '151.2093'
+  keyname: longitude
+  field_type: string
+- name: Location label
+  default: Sydney
+  keyname: location_name
+  field_type: string
+- name: Origin label
+  default: Origin
+  keyname: origin_label
+  field_type: string
+- name: Destination label
+  default: City
+  keyname: dest_label
+  field_type: string
+- name: 'Alert stations (| separated: stations on your trip)'
+  default: ''
+  keyname: alert_stations
+  field_type: string
+- name: Ignore alerts naming only these stations (| separated)
+  default: ''
+  keyname: alert_ignore
+  field_type: string
+data:
+  values: {}
+interval: 5
+unit: minute
+days: []
+last_day_of_month: false
+exchanges:
+- headers:
+    Authorization: apikey {{ extension.values.api_key }}
+  verb: get
+  body: null
+  template: https://api.transport.nsw.gov.au/v1/tp/departure_mon?outputFormat=rapidJSON&coordOutputFormat=EPSG:4326&mode=direct&type_dm=stop&name_dm={{
+    extension.values.origin_stop }}&depArrMacro=dep&TfNSWDM=true&version=10.2.1.42
+- headers: {}
+  verb: get
+  body: null
+  template: https://api.open-meteo.com/v1/forecast?latitude={{ extension.values.latitude }}&longitude={{ extension.values.longitude
+    }}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&current=temperature_2m,relative_humidity_2m,weather_code,is_day,wind_speed_10m&hourly=precipitation_probability,temperature_2m&forecast_hours=12&timezone=auto&temperature_unit={{
+    extension.values.temp_unit }}&wind_speed_unit=kmh
+start_at: '2026-01-01T00:00:00+00:00'

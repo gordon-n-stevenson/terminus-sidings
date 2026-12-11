@@ -1,0 +1,109 @@
+<!-- LOCAL OVERRIDE of Terminus app/templates/screens/interrupts/sleep/show.html.erb.
+     Upstream (0.84.0) was a single emoji, which renders as a blank box because the
+     renderer has no emoji font. Night scene for the 800x480 2-bit panel: pure SVG, no
+     emoji, no external assets. Greys are the panel's 4 levels: #000 #555 #aaa #fff. -->
+<% stop = (device.sleep_stop_at rescue nil) %>
+<% wake = stop ? format("%d:%02d %s", (stop.hour % 12).zero? ? 12 : stop.hour % 12, stop.min, stop.hour < 12 ? "am" : "pm") : nil %>
+<% battery = (device.battery_percentage.round rescue nil) %>
+<% fc = forecast %>
+<style>
+  .sleep { position: relative; width: 800px; height: 480px; background: #000; color: #fff;
+           font-family: Inter, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  .sleep svg { position: absolute; inset: 0; }
+  .sleep .text { position: absolute; left: 400px; top: 64px; }
+  .sleep .hello { font-size: 76px; font-weight: 800; letter-spacing: -2px; line-height: 1; }
+  .sleep .wake { margin-top: 18px; font-size: 30px; font-weight: 600; color: #aaa; }
+  .sleep .wake b { color: #fff; font-weight: 800; }
+  .sleep .fc { margin-top: 30px; display: flex; align-items: center; gap: 16px; }
+  .sleep .fc svg { position: static; flex: 0 0 auto; }
+  .sleep .fc-l { font-size: 20px; font-weight: 700; color: #fff; }
+  .sleep .fc-v { font-size: 34px; font-weight: 800; margin-top: 4px; }
+  .sleep .fc-v span { font-size: 22px; color: #aaa; font-weight: 700; }
+  .sleep .fc-r { margin-top: 6px; font-size: 20px; font-weight: 700; color: #fff; }
+  .sleep .foot { position: absolute; right: 28px; bottom: 18px; font-size: 18px; font-weight: 600; color: #aaa; }
+</style>
+
+<main class="sleep">
+  <svg width="800" height="480" viewBox="0 0 800 480" xmlns="http://www.w3.org/2000/svg">
+
+    <!-- stars: tiny dots -->
+    <g fill="#aaa">
+      <circle cx="60"  cy="48"  r="2"/>  <circle cx="132" cy="250" r="2"/>
+      <circle cx="350" cy="40"  r="2"/>  <circle cx="455" cy="70"  r="2"/>
+      <circle cx="610" cy="36"  r="2"/>  <circle cx="742" cy="92"  r="2"/>
+      <circle cx="560" cy="300" r="2"/>  <circle cx="700" cy="260" r="2"/>
+      <circle cx="38"  cy="168" r="2"/>  <circle cx="330" cy="230" r="2"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="96"  cy="96"  r="3"/>  <circle cx="520" cy="52"  r="3"/>
+      <circle cx="680" cy="150" r="3"/>  <circle cx="770" cy="30"  r="2.5"/>
+      <circle cx="300" cy="300" r="2.5"/>
+    </g>
+    <!-- stars: four-point sparkles -->
+    <g fill="#fff">
+      <path d="M392 26 l4 12 12 4 -12 4 -4 12 -4 -12 -12 -4 12 -4z"/>
+      <path d="M720 196 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+      <path d="M58 300 l3 9 9 3 -9 3 -3 9 -3 -9 -9 -3 9 -3z"/>
+    </g>
+
+    <!-- crescent moon -->
+    <circle cx="210" cy="170" r="104" fill="#fff"/>
+    <circle cx="262" cy="140" r="96" fill="#000"/>
+
+    <!-- zzz drifting off the moon -->
+    <g style="font-family: Inter, Arial, sans-serif; font-weight: 800;">
+      <text x="276" y="268" style="font-size: 30px; fill: #aaa;">z</text>
+      <text x="296" y="236" style="font-size: 42px; fill: #aaa;">z</text>
+      <text x="322" y="196" style="font-size: 58px; fill: #fff;">Z</text>
+    </g>
+
+    <!-- hills + sea -->
+    <path d="M0 392 C 70 360, 120 330, 190 338 S 300 300, 360 318 S 470 352, 540 362
+             S 650 380, 700 396 L 800 404 L 800 480 L 0 480 Z" fill="#555"/>
+    <path d="M0 440 L 800 440 L 800 480 L 0 480 Z" fill="#000"/>
+    <g stroke="#555" stroke-width="3" stroke-linecap="round">
+      <line x1="40"  y1="456" x2="110" y2="456"/>
+      <line x1="210" y1="466" x2="300" y2="466"/>
+      <line x1="430" y1="454" x2="520" y2="454"/>
+      <line x1="620" y1="468" x2="720" y2="468"/>
+    </g>
+    <!-- moon glint on the water -->
+    <g stroke="#aaa" stroke-width="3" stroke-linecap="round">
+      <line x1="186" y1="450" x2="234" y2="450"/>
+      <line x1="196" y1="460" x2="224" y2="460"/>
+      <line x1="204" y1="470" x2="216" y2="470"/>
+    </g>
+  </svg>
+
+  <div class="text">
+    <div class="hello">Goodnight</div>
+    <% if wake %>
+      <div class="wake">Back at <b><%= wake %></b></div>
+    <% else %>
+      <div class="wake">Sleeping</div>
+    <% end %>
+    <% if fc %>
+      <div class="fc">
+        <svg width="54" height="54" viewBox="0 0 100 100">
+          <% if fc[:code] <= 1 %>
+            <circle cx="50" cy="50" r="20" fill="#fff"/><g stroke="#fff" stroke-width="7" stroke-linecap="round"><line x1="50" y1="8" x2="50" y2="20"/><line x1="50" y1="80" x2="50" y2="92"/><line x1="8" y1="50" x2="20" y2="50"/><line x1="80" y1="50" x2="92" y2="50"/><line x1="21" y1="21" x2="29" y2="29"/><line x1="71" y1="71" x2="79" y2="79"/><line x1="21" y1="79" x2="29" y2="71"/><line x1="71" y1="29" x2="79" y2="21"/></g>
+          <% elsif fc[:code] == 2 %>
+            <circle cx="36" cy="36" r="16" fill="#aaa"/><path d="M26 80 H74 A16 16 0 0 0 76 48 A24 24 0 0 0 30 44 A18 18 0 0 0 26 80 Z" fill="#fff"/>
+          <% else %>
+            <path d="M26 66 H74 A16 16 0 0 0 76 34 A24 24 0 0 0 30 30 A18 18 0 0 0 26 66 Z" fill="#fff"/>
+            <% if fc[:code] >= 51 %><g stroke="#aaa" stroke-width="7" stroke-linecap="round"><line x1="36" y1="76" x2="31" y2="92"/><line x1="54" y1="76" x2="49" y2="92"/><line x1="72" y1="76" x2="67" y2="92"/></g><% end %>
+          <% end %>
+        </svg>
+        <div>
+          <div class="fc-l"><%= fc[:day] %> &middot; <%= fc[:cond] %></div>
+          <div class="fc-v"><%= fc[:hi] %>&deg; <span>/ <%= fc[:lo] %>&deg;</span></div>
+          <div class="fc-r">Rain <%= fc[:rain] %>%<% if fc[:rain] >= 30 %> &middot; take a brolly<% end %></div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <% if battery %>
+    <div class="foot">Battery <%= battery %>%</div>
+  <% end %>
+</main>

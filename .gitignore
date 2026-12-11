@@ -1,0 +1,11 @@
+# personal settings and runtime data never go in git
+config.json
+var/
+dist/
+sport/state.json
+sport/cache/
+sport/*.log
+sport/.lock
+__pycache__/
+*.pyc
+.ruff_cache/

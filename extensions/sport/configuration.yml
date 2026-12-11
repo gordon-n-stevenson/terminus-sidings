@@ -1,0 +1,17 @@
+version: 0.85.0
+name: sidings_sport
+label: Sport scores
+description: 'Live scores, scorers, team sheets, stats and tables. Static: data is pushed by sport/sport.py.'
+mode: text
+kind: static
+tags: []
+static_body: {}
+fields: []
+data:
+  values: {}
+interval: 1
+unit: none
+days: []
+last_day_of_month: false
+exchanges: []
+start_at: '2026-01-01T00:00:00+00:00'
