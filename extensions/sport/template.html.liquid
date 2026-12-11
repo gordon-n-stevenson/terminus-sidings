@@ -1,4 +1,4 @@
-{% comment %} Sport. Static extension; data pushed by ~/trmnl-sport/sport.py (ESPN). Modes: table | match | overnight. {% endcomment %}
+{% comment %} Sport. Static extension; data pushed by sport/sport.py. Modes: table | match | overnight. {% endcomment %}
 {% template sp/ic %}<svg class="ic" width="{{ z | default: 24 }}" height="{{ z | default: 24 }}" viewBox="0 0 24 24">{% case k %}
 {% when "try" %}<g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="11" ry="6.6" fill="#000"/><path d="M3.5 12 H20.5" stroke="#fff" stroke-width="1.4"/><g stroke="#fff" stroke-width="1.4" stroke-linecap="round"><line x1="9" y1="10.3" x2="9" y2="13.7"/><line x1="12" y1="10.3" x2="12" y2="13.7"/><line x1="15" y1="10.3" x2="15" y2="13.7"/></g></g>
 {% when "ptry" %}<rect x="1.5" y="1.5" width="21" height="21" rx="5" fill="#fff" stroke="#000" stroke-width="2.5"/><g transform="rotate(-35 12 12)"><ellipse cx="12" cy="12" rx="7.5" ry="4.5" fill="#000"/></g>
