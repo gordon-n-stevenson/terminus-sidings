@@ -31,6 +31,7 @@ from sportlib.espn import *  # noqa: F401,F403
 from sportlib.espn import _soccer_line  # noqa: F401
 from sportlib.sources import *  # noqa: F401,F403
 from sportlib.rules import *  # noqa: F401,F403
+from sportlib.cricket import cricket_detail, apply_cricket  # noqa: F401
 
 
 def main():
@@ -224,7 +225,9 @@ def main():
     focus_card = card(focus, now) if focus else None
     if focus_card and focus["sport"] == "cricket" and cricket_kind(focus) == "multi" and why == "live":
         focus_card["detail"] = f"Day {(now_utc - focus['start']).days + 1}"
-    if focus_card:
+    if focus_card and focus["sport"] == "cricket":
+        apply_cricket(focus_card, cricket_detail(focus), why)
+    elif focus_card:
         rd = epcr_detail(focus) if focus["sport"] == "rugby" else nrl_detail(focus) if focus["sport"] == "rugby-league" else None
         if not rd and focus["sport"] == "rugby":
             wr = wr_detail(focus)
@@ -327,7 +330,11 @@ def main():
     refresh = 900
     if mode == "match":
         want, refresh = "match", REFRESH.get(focus["sport"], 300)
-        if focus["sport"] != "cricket" and (focus_card.get("ht") or focus["status"] == "STATUS_HALFTIME"):
+        cr = focus_card.get("cr") or {}
+        if focus["sport"] == "cricket" and focus["state"] == "in":
+            # intervals: nothing changes for 20-40 min; limited overs move faster than Tests
+            refresh = HALF_TIME_REFRESH if cr.get("interval") else CRICKET_REFRESH.get(cricket_kind(focus), 300)
+        elif focus["sport"] != "cricket" and (focus_card.get("ht") or focus["status"] == "STATUS_HALFTIME"):
             refresh = HALF_TIME_REFRESH
         elif focus["state"] == "post":
             refresh = 600   # final score: nothing changes
