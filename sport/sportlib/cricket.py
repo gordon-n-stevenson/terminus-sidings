@@ -15,7 +15,7 @@ from .common import _surname  # noqa: F401
 from .common import ordinal  # noqa: F401
 
 PBP_PAGE = 240          # balls per play-by-play page: two pages cover a whole session
-OVERS_SHOWN = 5
+OVERS_SHOWN = 24   # enough for the runs-per-over chart (last 20)
 # interval note prefix -> (label, usual length in minutes; None = no resume time to show)
 INTERVALS = {"lunch": ("Lunch", 40), "tea": ("Tea", 20), "dinner": ("Dinner", 40),
              "innings break": ("Innings break", None), "end of day": ("Stumps", None),
@@ -43,19 +43,20 @@ def _balls_to_overs(balls):
 
 # ---- ball by ball ---------------------------------------------------------------------------
 def ball_chip(x):
-    """One play-by-play item -> {"t": text, "k": kind}. Kinds: dot, run, four, six, w (wicket),
-    x (wide / no-ball: an extra delivery), lb (byes / leg byes)."""
+    """One play-by-play item -> {"t": text, "k": kind}. Kinds: dot, run, four, six, w (wicket, "Out"),
+    x (wide "W" / no-ball "NB": an extra delivery), lb (leg byes "LB" / byes "B")."""
     pt = ((x.get("playType") or {}).get("description") or "").lower()
     inn = x.get("innings") or {}
     total = int(inn.get("totalRuns") or x.get("scoreValue") or 0)
     if (x.get("dismissal") or {}).get("dismissal") or pt == "out":
-        return dict(t="W", k="w")
-    if inn.get("wides") or "wide" in pt:
-        return dict(t="wd" if total <= 1 else f"{total}wd", k="x")
+        return dict(t="Out", k="w")
+    if inn.get("wides") or "wide" in pt:   # W = wide, NB = no-ball, LB = leg byes, B = byes
+        return dict(t="W" if total <= 1 else f"{total}W", k="x")
     if inn.get("noBalls") or "no ball" in pt:
-        return dict(t="nb" if total <= 1 else f"{total}nb", k="x")
+        return dict(t="NB" if total <= 1 else f"{total}NB", k="x")
     if inn.get("legByes") or inn.get("byes") or "bye" in pt:
-        return dict(t=f"{total}{'lb' if inn.get('legByes') or 'leg' in pt else 'b'}", k="lb")
+        tag = "LB" if inn.get("legByes") or "leg" in pt else "B"
+        return dict(t=tag if total <= 1 else f"{total}{tag}", k="lb")
     if pt == "six" or total == 6:
         return dict(t="6", k="six")
     if pt == "four" or (total == 4 and pt != "run"):
@@ -113,7 +114,14 @@ def session_summary(items):
         w[1] += total - int(inn.get("byes") or 0) - int(inn.get("legByes") or 0)
     top_bat = max(bat.items(), key=lambda kv: (kv[1][0], -kv[1][1]), default=None)
     top_bowl = max(bowl.items(), key=lambda kv: (kv[1][0], -kv[1][1]), default=None)
-    return dict(day=key[0], session=key[1], runs=runs, wkts=wkts, overs=_balls_to_overs(legal),
+    mix = dict(dot=0, run=0, four=0, six=0, extra=0)
+    for x in balls:
+        k = ball_chip(x)["k"]
+        mix["dot" if k in ("dot", "w") else "extra" if k in ("x", "lb") else k] += 1
+    n = max(1, len(balls))
+    shares = [dict(k=k, n=v, pct=round(100 * v / n)) for k, v in mix.items() if v]
+    return dict(day=key[0], session=key[1], runs=runs, wkts=wkts, overs=_balls_to_overs(legal), mix=shares,
+                dot_pct=round(100 * mix["dot"] / n), fours=mix["four"], sixes=mix["six"],
                 bat=f"{top_bat[0]} {top_bat[1][0]} ({top_bat[1][1]})" if top_bat and top_bat[1][0] else "",
                 bowl=f"{top_bowl[0]} {top_bowl[1][0]}/{top_bowl[1][1]}" if top_bowl and top_bowl[1][0] else "")
 
@@ -221,7 +229,7 @@ def venue_forecast(city, country):
         return {}
     rain_max = max((r or 0 for r in rain), default=0)
     wind_max = round(max((w or 0 for w in wind), default=0))
-    return dict(text=f"{round(temp[0])}°, {rain_max}% chance of rain, wind {wind_max} km/h",
+    return dict(text=f"{round(temp[0])}°, {rain_max}% rain, wind {wind_max} km/h",
                 rain=rain_max, temp=round(temp[0]), wind=wind_max)
 
 
@@ -337,6 +345,7 @@ def cricket_detail(e, now_utc=None):
         out["forecast"] = venue_forecast(v.get("city"), v.get("country"))
         out["city"] = v.get("city") or ""
         out["tops"] = innings_tops(d.get("matchcards") or [])
+        out["bowling"] = bowling_card(d.get("matchcards") or [])
         out["break_line"] = break_line(last_done, kind) if iv == "Innings break" else ""
     return out
 
@@ -376,6 +385,30 @@ def break_line(done, kind):
     return f"{done['team']} {done['runs']} {how} in {done['ov']} overs"
 
 
+def bowling_card(cards, n=6):
+    """The latest innings' bowling figures, in bowling order: name, overs, maidens, runs, wickets."""
+    bowl = [c for c in cards if c.get("headline") == "Bowling"]
+    if not bowl:
+        return []
+    return [dict(name=_surname(p.get("playerName")), o=_overs_text(p.get("overs")), m=p.get("maidens") or "0",
+                 r=p.get("conceded") or "0", w=p.get("wickets") or "0")
+            for p in (bowl[-1].get("playerDetails") or [])[:n] if p.get("overs")]
+
+
+def chart_top(overs, n=20):
+    """The runs-per-over chart's scale: the biggest of the last n overs, at least 6, rounded up to even
+    so the halfway mark is a whole number."""
+    top = max([o["runs"] for o in overs[:n]] + [6])
+    return top + top % 2
+
+
+def manhattan(overs, n=20):
+    """Newest-first overs -> the last n as bars (oldest first) with height as % of chart_top()."""
+    top = chart_top(overs, n)
+    return [dict(no=o["no"], runs=o["runs"], wkts=o["wkts"], h=round(100 * o["runs"] / top))
+            for o in reversed(overs[:n])]
+
+
 SESSION_NAMES = {1: "Morning session", 2: "Afternoon session", 3: "Evening session"}
 
 
@@ -410,10 +443,13 @@ def apply_cricket(card, cd, why=""):
     cr["sess_name"] = SESSION_NAMES.get(sess.get("session"), f"Session {sess.get('session')}") if sess else ""
     fc = cd.get("forecast") or {}
     cr["forecast"] = fc.get("text", "") if isinstance(fc, dict) else fc
+    sit = cd.get("situation") or []
+    cr["sit_main"], cr["sit_more"] = (sit[0] if sit else ""), " · ".join(sit[1:])
+    cr["bars"], cr["bars_top"] = manhattan(cr["overs"]), chart_top(cr["overs"])
+    cr["overs"] = cr["overs"][:1]   # the over in progress (or just finished)
     cr["break_line"] = cd.get("break_line") or ""
+    cr["bowling"] = cd.get("bowling") or []
+    cr["not_out"] = ", ".join(f"{x['name']} {x['r']}* ({x['b']})" for x in (cd.get("crease") or []))
     cr["wx"] = "rain" if isinstance(fc, dict) and fc.get("rain", 0) >= 30 else "sun"
-    if cd.get("kind") != "multi":
-        bat = next((card[s] for s in ("a", "b") if card[s].get("bat")), None)
-        cr["ov_now"] = (bat or {}).get("sub", "").replace(" ov", "")
     card["cr"] = cr
     card["cricket"] = True

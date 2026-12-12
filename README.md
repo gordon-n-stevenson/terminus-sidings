@@ -18,7 +18,7 @@ read from across a room.
 | ![Half time](docs/screens/sport-halftime.png) | ![Full time](docs/screens/sport-fulltime.png) |
 | **Sport, half time**: both team sheets in formation, who's on and off, match stats | **Sport, full time**: result, bonus points and table position, stats |
 | ![Live cricket](docs/screens/sport-cricket.png) | ![Cricket interval](docs/screens/sport-cricket-interval.png) |
-| **Cricket, live**: batters, bowlers, partnership, last wicket, the last five overs ball by ball | **Cricket, lunch/tea/innings break**: the session just played, when play restarts, forecast at the ground |
+| **Cricket, live**: batters, bowlers, runs per over for the last 20 overs, this over ball by ball | **Cricket, lunch/tea/innings break**: bowling figures, the session just played, when play restarts, forecast at the ground |
 | ![Table](docs/screens/sport-table.png) | ![Sleep](docs/screens/sleep.png) |
 | **Sport, between matches**: league table, your fixtures and results | **Sleep screen**: wake time, battery, tomorrow's forecast |
 
@@ -68,10 +68,11 @@ builds the Sport screen's data and pushes it into Terminus. During a match it sw
   everything else.
 - **Rugby league**: nrl.com's match centre, with ESPN as the fallback.
 - **Football**: ESPN.
-- **Cricket**: ESPN's match summary and ball-by-ball. Shows who's batting and bowling, the
-  partnership, the last wicket and the last five overs ball by ball (dots, runs, boundaries, wides,
-  no-balls, wickets). At lunch, tea and innings breaks it switches to a summary of the session or
-  innings, an estimated restart time and the next three hours' forecast at the ground
+- **Cricket**: ESPN's match summary and ball-by-ball. Shows who's batting and bowling, a
+  runs-per-over chart of the last 20 overs with wickets marked, and the current over ball by ball (dots,
+  runs, boundaries, W for wides, NB for no-balls, LB for leg byes, wickets). At lunch, tea and innings
+  breaks it switches to the bowling figures and a summary of the session or innings (runs, wickets,
+  dot-ball and boundary mix, best batter and bowler), an estimated restart time and the next three hours' forecast at the ground
   ([Open-Meteo](https://open-meteo.com), no key). Refreshes every 2 minutes in T20s and ODIs, 3 in
   Tests, 15 during breaks. Test matches only count as live during each day's play.
 - A live score never goes down because a feed is stale. A drop is accepted when the official source

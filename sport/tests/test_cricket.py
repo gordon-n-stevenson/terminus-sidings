@@ -26,14 +26,14 @@ class BallChips(unittest.TestCase):
         self.assertEqual(cricket.ball_chip(ball(1, "run", 2)), dict(t="2", k="run"))
         self.assertEqual(cricket.ball_chip(ball(1, "four", 4)), dict(t="4", k="four"))
         self.assertEqual(cricket.ball_chip(ball(1, "six", 6)), dict(t="6", k="six"))
-        self.assertEqual(cricket.ball_chip(ball(1, "out", out_text="X b Y 3 (4b)")), dict(t="W", k="w"))
+        self.assertEqual(cricket.ball_chip(ball(1, "out", out_text="X b Y 3 (4b)")), dict(t="Out", k="w"))
 
     def test_extras(self):
-        self.assertEqual(cricket.ball_chip(ball(1, "wide", 1, extras=dict(wides=1))), dict(t="wd", k="x"))
-        self.assertEqual(cricket.ball_chip(ball(1, "wide", 5, extras=dict(wides=5))), dict(t="5wd", k="x"))
-        self.assertEqual(cricket.ball_chip(ball(1, "no ball", 1, extras=dict(noBalls=1))), dict(t="nb", k="x"))
-        self.assertEqual(cricket.ball_chip(ball(1, "leg bye", 4, extras=dict(legByes=4))), dict(t="4lb", k="lb"))
-        self.assertEqual(cricket.ball_chip(ball(1, "bye", 1, extras=dict(byes=1))), dict(t="1b", k="lb"))
+        self.assertEqual(cricket.ball_chip(ball(1, "wide", 1, extras=dict(wides=1))), dict(t="W", k="x"))
+        self.assertEqual(cricket.ball_chip(ball(1, "wide", 5, extras=dict(wides=5))), dict(t="5W", k="x"))
+        self.assertEqual(cricket.ball_chip(ball(1, "no ball", 1, extras=dict(noBalls=1))), dict(t="NB", k="x"))
+        self.assertEqual(cricket.ball_chip(ball(1, "leg bye", 4, extras=dict(legByes=4))), dict(t="4LB", k="lb"))
+        self.assertEqual(cricket.ball_chip(ball(1, "bye", 1, extras=dict(byes=1))), dict(t="B", k="lb"))
 
     def test_run_of_four_is_not_a_boundary(self):   # all-run four: a plain run, not the boundary chip
         self.assertEqual(cricket.ball_chip(ball(1, "run", 4)), dict(t="4", k="run"))
@@ -56,6 +56,14 @@ class LastOvers(unittest.TestCase):
         self.assertEqual([o["no"] for o in cricket.last_overs(items, n=3)], [9, 8, 7])
 
 
+class Chart(unittest.TestCase):
+    def test_manhattan_scale(self):
+        overs = [dict(no=2, runs=12, wkts=1), dict(no=1, runs=3, wkts=0)]
+        self.assertEqual([b["h"] for b in cricket.manhattan(overs)], [25, 100])
+        self.assertEqual(cricket.chart_top([dict(runs=13)]), 14)   # even, so the halfway label is whole
+        self.assertEqual(cricket.chart_top([dict(runs=2)]), 6)
+
+
 class Session(unittest.TestCase):
     def test_latest_session_totals_and_best(self):
         items = [ball(1, "six", 6, session=1)]   # previous session: ignored
@@ -68,6 +76,11 @@ class Session(unittest.TestCase):
         self.assertEqual((s["session"], s["runs"], s["wkts"], s["overs"]), (2, 14, 2, "1"))
         self.assertEqual(s["bat"], "Head 12 (3)")
         self.assertEqual(s["bowl"], "Henry 1/0")   # the run out isn't the bowler's wicket
+
+    def test_scoring_mix(self):
+        items = [ball(1, "no run"), ball(1, "no run"), ball(1, "four", 4), ball(1, "wide", 1, extras=dict(wides=1))]
+        mix = {m["k"]: m["pct"] for m in cricket.session_summary(items)["mix"]}
+        self.assertEqual(mix, dict(dot=50, four=25, extra=25))
 
     def test_empty(self):
         self.assertIsNone(cricket.session_summary([]))
@@ -123,6 +136,16 @@ class Lines(unittest.TestCase):
         self.assertEqual(cricket.break_line(done, "t20"), "Target 180 from 20 overs, 9.00 an over")
         done = dict(period=1, team="Australia", runs=379, wkts=10, ov="112.5", limit="")
         self.assertEqual(cricket.break_line(done, "multi"), "Australia 379 all out in 112.5 overs")
+
+
+class Bowling(unittest.TestCase):
+    def test_card_in_bowling_order(self):
+        cards = [dict(headline="Bowling", playerDetails=[
+            dict(playerName="MA Starc", overs="27.0", maidens="7", conceded="56", wickets="2"),
+            dict(playerName="PJ Cummins", overs="28.0", maidens="5", conceded="83", wickets="0"),
+            dict(playerName="TM Head", overs="", maidens="", conceded="", wickets="")])]
+        self.assertEqual(cricket.bowling_card(cards), [dict(name="Starc", o="27", m="7", r="56", w="2"),
+                                                       dict(name="Cummins", o="28", m="5", r="83", w="0")])
 
 
 class Apply(unittest.TestCase):
