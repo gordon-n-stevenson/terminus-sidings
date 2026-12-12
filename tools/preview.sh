@@ -6,7 +6,7 @@
 # e.g. to inject a fake alert. Renders into a throwaway screen "preview-<id>" that is in
 # no playlist, copies the PNG out, then deletes that screen.
 set -euo pipefail
-EXT=${1:?ext id}; TPL=${2:?template}; OUT=${3:?out png}; PATCH=${4:-}
+EXT=${1:?ext id}; TPL=$(realpath "${2:?template}"); OUT=$(realpath "${3:?out png}"); PATCH=${4:+$(realpath "$4")}
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CFG="$(dirname "$HERE")/scripts/cfg.py"
 TERMINUS="$(python3 "$CFG" terminus.dir "$HOME/terminus")"

@@ -82,6 +82,7 @@ COMP_SHORT = {"European Rugby Champions Cup": "Champions Cup", "European Rugby C
 PRE_MATCH = dt.timedelta(minutes=30)     # take over this long before kick-off
 POST_MATCH = dt.timedelta(minutes=45)    # keep the final score up this long
 REFRESH = {"cricket": 300, "rugby": 60, "rugby-league": 60, "soccer": 180}
+CRICKET_REFRESH = {"t20": 120, "od": 120, "multi": 180}  # live cricket by format
 HALF_TIME_REFRESH = 900                  # panel refresh while it's half time (nothing changes)
 HOT_BEFORE = 40 * 60                     # run every minute from this long before a followed kick-off
 MAX_LIVE = {"cricket": dt.timedelta(hours=9), "rugby": dt.timedelta(hours=3),
@@ -111,7 +112,9 @@ def log(msg):
 
 
 # ---- fetch with a small disk cache -----------------------------------------------------
-def fetch(url, ttl):
+def fetch(url, ttl, bust=False):
+    """GET JSON with a disk cache of `ttl` seconds. bust=True adds a throwaway query parameter to the
+    network request only (not the cache key): ESPN's CDN sometimes serves hours-old copies otherwise."""
     os.makedirs(CACHE_DIR, exist_ok=True)
     path = os.path.join(CACHE_DIR, hashlib.sha1(url.encode()).hexdigest() + ".json")
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl:
@@ -121,7 +124,8 @@ def fetch(url, ttl):
         except (OSError, ValueError):
             pass
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (terminus-sidings)",
+        net = f"{url}{'&' if '?' in url else '?'}_={int(time.time()) // 30}" if bust else url
+        req = urllib.request.Request(net, headers={"User-Agent": "Mozilla/5.0 (terminus-sidings)",
                                                    "Accept-Encoding": "gzip"})
         with urllib.request.urlopen(req, timeout=20) as r:
             body = r.read()
