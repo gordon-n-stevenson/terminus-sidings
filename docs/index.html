@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>terminus-sidings: extra screens for Terminus</title>
+<meta name="description" content="Weather, Sydney Trains and live sport screens for TRMNL e-ink panels running on a self-hosted Terminus server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Atkinson+Hyperlegible+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #000;
+    --graphite: #555;
+    --silver: #aaa;
+    --paper: #fff;
+    --substrate: #e8e8e6;   /* the grey of an unpowered e-paper panel */
+    --rail: 3px;
+    --wrap: 1120px;
+    font-family: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body { margin: 0; background: var(--substrate); color: var(--ink); font-size: 18px; line-height: 1.55; }
+  a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+  /* header bar: the same black bar every screen on the panel has */
+  .bar { background: var(--ink); color: var(--paper); }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+  .bar b { font-weight: 800; font-size: 20px; }
+  .bar nav { display: flex; gap: 22px; font-weight: 600; font-size: 16px; }
+  .bar nav a { text-decoration: none; }
+  .bar nav a:hover { text-decoration: underline; }
+
+  /* hero */
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1.15fr; gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 40px; }
+  h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.04; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 20px; }
+  .lede { font-size: 21px; color: var(--ink); max-width: 34ch; margin: 0 0 28px; }
+  .actions { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 13px 22px 12px; border: var(--rail) solid var(--ink); border-radius: 8px; font-weight: 800; text-decoration: none; }
+  .btn.solid { background: var(--ink); color: var(--paper); }
+  .btn:hover { background: var(--paper); color: var(--ink); }
+  .btn.solid:hover { background: #222; color: var(--paper); }
+  .small { font-size: 15px; color: var(--graphite); margin-top: 14px; }
+
+  /* the device: a panel in its frame */
+  .device { background: var(--paper); border: 14px solid var(--ink); border-radius: 18px; box-shadow: 0 0 0 2px var(--graphite); }
+  .device img { display: block; width: 100%; height: auto; }
+
+  /* the track diagram: main line "Terminus" branching into four sidings (also the page's navigation) */
+  .track { padding: 24px 0 8px; }
+  .track svg { width: 100%; height: auto; display: block; }
+  .track text { font-family: inherit; font-weight: 800; font-size: 22px; fill: var(--ink); }
+  .track .stop { fill: var(--paper); stroke: var(--ink); stroke-width: 5; }
+  .track a:hover .stop, .track a:focus .stop { fill: var(--ink); }
+  .track a:focus { outline: none; }
+  .track a:focus-visible text { text-decoration: underline; }
+
+  /* screens */
+  section { padding: 56px 0; }
+  h2 { font-size: 36px; line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 8px; font-weight: 800; }
+  .intro { max-width: 62ch; margin: 0 0 28px; }
+  .screen { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding: 36px 0; border-top: var(--rail) solid var(--ink); }
+  .screen:first-of-type { border-top: 0; }
+  .screen h3 { font-size: 28px; margin: 0 0 10px; font-weight: 800; }
+  .screen p { margin: 0 0 12px; max-width: 46ch; }
+  .needs { font-size: 16px; border-left: 6px solid var(--ink); padding: 4px 0 4px 14px; }
+  .needs b { font-weight: 800; }
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .gallery figure { margin: 0; }
+  .gallery .device { border-width: 9px; border-radius: 12px; }
+  .gallery figcaption { font-size: 15px; margin-top: 8px; font-weight: 600; }
+
+  /* install */
+  .steps { counter-reset: step; list-style: none; padding: 0; margin: 0; display: grid; gap: 28px; max-width: 760px; }
+  .steps li { counter-increment: step; display: grid; grid-template-columns: 54px 1fr; gap: 18px; }
+  .steps li::before { content: counter(step); width: 46px; height: 46px; border-radius: 23px; background: var(--ink); color: var(--paper); font-weight: 800; font-size: 22px; display: flex; align-items: center; justify-content: center; }
+  .steps h3 { margin: 6px 0 6px; font-size: 22px; }
+  .steps p { margin: 0 0 10px; }
+  pre { background: var(--ink); color: var(--paper); padding: 16px 18px; border-radius: 8px; overflow-x: auto; font: 15px/1.5 "Atkinson Hyperlegible Mono", ui-monospace, monospace; margin: 0; }
+  code { font-family: "Atkinson Hyperlegible Mono", ui-monospace, monospace; font-size: 0.92em; }
+
+  /* more */
+  .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .more h3 { font-size: 21px; margin: 0 0 6px; }
+  .more p { margin: 0; font-size: 17px; }
+  footer { background: var(--ink); color: var(--paper); padding: 28px 0; font-size: 15px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero .wrap, .screen, .more { grid-template-columns: 1fr; }
+    .hero .wrap { padding-top: 40px; }
+    .bar nav a:not(.keep) { display: none; }
+    .track { display: none; }
+  }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="wrap">
+    <b>terminus-sidings</b>
+    <nav aria-label="Site">
+      <a href="#screens">Screens</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/gordon-n-stevenson/terminus-sidings/releases/latest">Download</a>
+      <a class="keep" href="https://github.com/gordon-n-stevenson/terminus-sidings">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Extra screens for a TRMNL panel on Terminus</h1>
+        <p class="lede">Weather, Sydney Trains and live sport, drawn for an 800×480 e-ink panel you read from across the room.</p>
+        <div class="actions">
+          <a class="btn solid" href="https://github.com/gordon-n-stevenson/terminus-sidings/releases/latest">Download the screens</a>
+          <a class="btn" href="https://github.com/gordon-n-stevenson/terminus-sidings">Read the code</a>
+        </div>
+        <p class="small">Free and open source (MIT). Needs a self-hosted <a href="https://github.com/usetrmnl/terminus">Terminus</a>.</p>
+      </div>
+      <div class="device"><img src="screens/trains-departures.png" width="800" height="480" alt="E-ink screen: next train from Central to Parramatta at 09:58 in 2 minutes from platform 16, two later trains, a trackwork alert, and Sydney weather at 25 degrees."></div>
+    </div>
+  </div>
+
+  <nav class="track wrap" aria-label="Screens">
+    <svg viewBox="0 0 1072 210" role="img" aria-labelledby="track-title">
+      <title id="track-title">A main line labelled Terminus branching into four sidings: Weather, Departures, Trips home and Sport.</title>
+      <g fill="none" stroke="#000" stroke-width="5" stroke-linecap="round">
+        <path d="M220 105 H330"/>
+        <path d="M330 105 C 390 105, 400 30, 470 30 H 760"/>
+        <path d="M330 105 C 390 105, 400 80, 470 80 H 760"/>
+        <path d="M330 105 C 390 105, 400 130, 470 130 H 760"/>
+        <path d="M330 105 C 390 105, 400 180, 470 180 H 760"/>
+      </g>
+      <rect x="30" y="85" width="190" height="40" rx="6" fill="#000"/>
+      <text x="125" y="113" text-anchor="middle" style="fill:#fff">Terminus</text>
+      <a href="#weather"><circle class="stop" cx="760" cy="30" r="13"/><text x="792" y="38">Weather</text></a>
+      <a href="#departures"><circle class="stop" cx="760" cy="80" r="13"/><text x="792" y="88">Departures</text></a>
+      <a href="#home"><circle class="stop" cx="760" cy="130" r="13"/><text x="792" y="138">Trips home</text></a>
+      <a href="#sport"><circle class="stop" cx="760" cy="180" r="13"/><text x="792" y="188">Sport</text></a>
+    </svg>
+  </nav>
+
+  <section id="screens">
+    <div class="wrap">
+      <h2>The screens</h2>
+      <p class="intro">Each one is a Terminus extension you import from a zip. Weather and the two train screens work on their own. Sport needs a small companion script.</p>
+
+      <article class="screen" id="weather">
+        <div class="device"><img src="screens/weather.png" width="800" height="480" loading="lazy" alt="Weather screen: 25 degrees and overcast in Sydney, today's high and low, rain chance, wind, sunset, a 12-hour temperature line and a four-day outlook."></div>
+        <div>
+          <h3>Weather</h3>
+          <p>The temperature first, then today's range, rain, wind and sunset. A 12-hour chart draws temperature as a line over rain-chance bars, and the next four days sit alongside.</p>
+          <p class="needs"><b>Needs:</b> latitude, longitude and a place name. Data from Open-Meteo, no key.</p>
+        </div>
+      </article>
+
+      <article class="screen" id="departures">
+        <div class="device"><img src="screens/trains-departures.png" width="800" height="480" loading="lazy" alt="Departures screen: the next train in large type with its platform and minutes to go, then later trains with delays, a trackwork banner, and a weather column."></div>
+        <div>
+          <h3>Train departures</h3>
+          <p>The next train from your station in big type: time, minutes to go, platform, and whether it's late or replaced by a bus. Trackwork and service alerts appear only when they name a station on your trip.</p>
+          <p class="needs"><b>Needs:</b> Sydney Trains. A free <a href="https://opendata.transport.nsw.gov.au/">TfNSW Open Data</a> key and your station's stop id.</p>
+        </div>
+      </article>
+
+      <article class="screen" id="home">
+        <div class="device"><img src="screens/trains-home.png" width="800" height="480" loading="lazy" alt="Trips home screen: arrival time 10:14, 18 minutes to go, a progress bar from Central to Parramatta, two later trips, and tonight and tomorrow's weather."></div>
+        <div>
+          <h3>Trips home</h3>
+          <p>When you'll get home rather than when you leave. A progress bar follows the train you're on, and the bottom shows tonight and tomorrow's weather.</p>
+          <p class="needs"><b>Needs:</b> the same TfNSW key, plus the stop ids for both ends.</p>
+        </div>
+      </article>
+
+      <article class="screen" id="sport">
+        <div class="gallery">
+          <figure><div class="device"><img src="screens/sport-live.png" width="800" height="480" loading="lazy" alt="Live rugby: Stade Francais 31, Northampton 38 at 64 minutes, scorers with try and kick icons, a sin-bin badge, latest replacements."></div><figcaption>Live: scorers, cards, sin-bin, subs</figcaption></figure>
+          <figure><div class="device"><img src="screens/sport-halftime.png" width="800" height="480" loading="lazy" alt="Half time: both rugby team sheets laid out in formation with replacements marked, and a band of match statistics."></div><figcaption>Half time: team sheets and stats</figcaption></figure>
+          <figure><div class="device"><img src="screens/sport-fulltime.png" width="800" height="480" loading="lazy" alt="Full time: final score, scorers, the winner's competition points and table position, and match statistics."></div><figcaption>Full time: points and table position</figcaption></figure>
+          <figure><div class="device"><img src="screens/sport-table.png" width="800" height="480" loading="lazy" alt="Between matches: a league table with the followed team highlighted, upcoming fixtures and recent results."></div><figcaption>Between matches: table and fixtures</figcaption></figure>
+        </div>
+        <div>
+          <h3>Sport</h3>
+          <p>Follow rugby union, rugby league, football and cricket teams. On match day the panel switches to the game and refreshes every minute: scorers with icons, yellow and red cards, who's in the sin-bin, replacements, then team sheets and stats at half time.</p>
+          <p>Scores come from the fastest source for each competition (official EPCR and NRL match centres, World Rugby, then ESPN), and a stale feed can never make a score go down.</p>
+          <p class="needs"><b>Needs:</b> Python 3 and cron on the Terminus machine, and your teams in <code>config.json</code>.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap">
+      <h2>Install</h2>
+      <p class="intro">Pick one screen from the release, or let the setup script install them all.</p>
+      <ol class="steps">
+        <li>
+          <div>
+            <h3>Set Terminus's timezone</h3>
+            <p>Add <code>TZ</code> (for example <code>TZ: Australia/Sydney</code>) to the <code>web</code> and <code>worker</code> services in your Terminus <code>compose.override.yml</code>, then <code>docker compose up -d</code>. Without it every screen shows UTC.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Import a screen</h3>
+            <p>Download a zip from the <a href="https://github.com/gordon-n-stevenson/terminus-sidings/releases/latest">latest release</a>, import it under <b>Extensions → Import</b>, fill in its settings and add it to a playlist.</p>
+          </div>
+        </li>
+        <li>
+          <div>
+            <h3>Or install everything</h3>
+            <p>On the machine running Terminus:</p>
+<pre>git clone https://github.com/gordon-n-stevenson/terminus-sidings
+cd terminus-sidings
+python3 tools/setup.py --install-cron</pre>
+            <p class="small">It imports the screens, asks for their settings (API keys stay inside Terminus), writes <code>config.json</code> and adds the cron jobs.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Also in the repo</h2>
+      <div class="more">
+        <div><h3><a href="https://github.com/gordon-n-stevenson/terminus-sidings/blob/main/docs/design.md">Designing for 2-bit e-ink</a></h3><p>Four greys, minimum sizes, and why labels are in sentence case.</p></div>
+        <div><h3><a href="https://github.com/gordon-n-stevenson/terminus-sidings/blob/main/docs/seeed-diy-kit.md">Seeed DIY kit notes</a></h3><p>Firmware, flashing and battery readings for the ESP32-S3 kit, which is not an official OG.</p></div>
+        <div><h3><a href="https://github.com/gordon-n-stevenson/terminus-sidings/blob/main/docs/terminus-gotchas.md">Terminus gotchas</a></h3><p><code>API_URI</code>, the firmware-reset trap, timezones and template quirks.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>terminus-sidings, MIT licence. Not affiliated with TRMNL.</span>
+    <a href="https://github.com/gordon-n-stevenson/terminus-sidings">github.com/gordon-n-stevenson/terminus-sidings</a>
+  </div>
+</footer>
+</body>

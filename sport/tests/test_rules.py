@@ -1,4 +1,4 @@
-"""Offline tests for the Sport screen's rules. Run: python3 -m unittest discover -s ~/trmnl-sport/tests"""
+"""Offline tests for the Sport screen's rules. Run: python3 -m unittest discover -s sport/tests"""
 import json
 import os
 import sys

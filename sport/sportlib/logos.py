@@ -37,7 +37,7 @@ def logo_tone(url, tones):
     try:
         from PIL import Image
         import io
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (trmnl-sport)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (terminus-sidings)"})
         with urllib.request.urlopen(req, timeout=15) as r:
             im = Image.open(io.BytesIO(r.read())).convert("RGBA").resize((64, 64))
         px = [(0.299 * r + 0.587 * g + 0.114 * b) for r, g, b, a in im.getdata() if a > 128]

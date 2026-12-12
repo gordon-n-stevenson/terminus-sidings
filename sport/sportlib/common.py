@@ -121,7 +121,7 @@ def fetch(url, ttl):
         except (OSError, ValueError):
             pass
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (trmnl-sport)",
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (terminus-sidings)",
                                                    "Accept-Encoding": "gzip"})
         with urllib.request.urlopen(req, timeout=20) as r:
             body = r.read()
@@ -254,7 +254,7 @@ def fetch_html(url, ttl):
     if os.path.exists(path) and time.time() - os.path.getmtime(path) < ttl:
         with open(path) as f:
             return f.read()
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (trmnl-sport)", "Accept-Encoding": "gzip"})
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (terminus-sidings)", "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=20) as r:
         body = r.read()
     if body[:2] == b"\x1f\x8b":

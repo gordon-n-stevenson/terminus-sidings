@@ -1,1 +1,1 @@
-"""Library for ~/trmnl-sport/sport.py (TRMNL Sport screen)."""
+"""Library for sport/sport.py (the Sport screen companion)."""
