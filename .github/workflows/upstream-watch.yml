@@ -17,7 +17,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag=$(gh api repos/usetrmnl/terminus/releases/latest --jq .tag_name)
+          tag=$(gh api 'repos/usetrmnl/terminus/tags?per_page=100' --jq '.[].name' | sort -V | tail -1)
           base=$(ls terminus/upstream | sort -V | tail -1)
           changed=""
           while IFS= read -r f; do
